@@ -1,0 +1,26 @@
+name: Disponibilité Circular Moda
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 1-5,7-11,13-17,19-23 * * *'
+    - cron: '17 */6 * * *'
+permissions: {}
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Accueil et contrôle du catalogue toutes les six heures UTC
+        shell: bash
+        run: |
+          set -euo pipefail
+          probe() {
+            local code
+            code=$(curl --max-time 15 --retry 1 --retry-delay 4 --silent --show-error --write-out '%{http_code}' "$@")
+            test "$code" = 200
+          }
+          probe --head --output /dev/null https://www.circular.moda/
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch || "$GITHUB_EVENT_SCHEDULE" == '17 */6 * * *' ]]; then
+            probe --output "$RUNNER_TEMP/catalog.html" https://www.circular.moda/products
+            grep -Eq 'href="/products/[^"]+"' "$RUNNER_TEMP/catalog.html"
+          fi

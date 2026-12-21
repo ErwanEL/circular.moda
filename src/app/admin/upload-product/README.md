@@ -95,8 +95,8 @@ Avant l'appel API, `page.tsx` prepare les images avec
 Cette preparation :
 - bloque toute soumission au-dela de 5 images ;
 - compresse les images supportees via les APIs navigateur (`createImageBitmap`
-  ou `Image`, puis `canvas.toBlob('image/jpeg')`) ;
-- vise environ 650 KB par image quand c'est possible ;
+  ou `Image`, puis `canvas.toBlob avec priorité au WebP`) ;
+- vise environ 500 ko par image quand c'est possible ;
 - verifie que le body total reste sous `MAX_UPLOAD_BODY_BYTES = 3_800_000` ;
 - affiche `Preparation des images...` avant `Upload en cours...` ;
 - transforme les erreurs non JSON ou les erreurs reseau generiques en messages

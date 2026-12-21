@@ -110,7 +110,7 @@ export function getFeaturedProducts(
   limit: number = 8
 ): ProductCard[] {
   const featuredOnly = products.filter((product) => product.featured);
-  return transformProductsToCards(featuredOnly).slice(0, limit);
+  return transformProductsToCards(featuredOnly.slice(0, limit));
 }
 
 /**
@@ -164,5 +164,5 @@ export function getSellerOtherProducts(
       String(item.id) !== String(currentProductId)
   );
 
-  return transformProductsToCards(filteredProducts).slice(0, limit);
+  return transformProductsToCards(filteredProducts.slice(0, limit));
 }

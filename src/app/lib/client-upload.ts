@@ -1,4 +1,4 @@
-const TARGET_IMAGE_BYTES = 650_000;
+const TARGET_IMAGE_BYTES = 500_000;
 const MAX_UPLOAD_BODY_BYTES = 3_800_000;
 
 export const MAX_PRODUCT_IMAGE_COUNT = 5;
@@ -20,10 +20,10 @@ const COMPRESSIBLE_IMAGE_EXTENSIONS = new Set([
 ]);
 
 const COMPRESSION_ATTEMPTS = [
-  { maxDimension: 1600, quality: 0.82 },
-  { maxDimension: 1400, quality: 0.78 },
-  { maxDimension: 1200, quality: 0.74 },
-  { maxDimension: 1000, quality: 0.7 },
+  { maxDimension: 1600, quality: 0.86 },
+  { maxDimension: 1440, quality: 0.82 },
+  { maxDimension: 1280, quality: 0.8 },
+  { maxDimension: 1120, quality: 0.78 },
 ];
 
 type UploadApiResponse = {
@@ -90,9 +90,9 @@ function createCanvas(width: number, height: number) {
   return canvas;
 }
 
-function canvasToJpegBlob(canvas: HTMLCanvasElement, quality: number) {
+function canvasBlob(canvas: HTMLCanvasElement, type: string, quality: number) {
   return new Promise<Blob | null>((resolve) => {
-    canvas.toBlob(resolve, 'image/jpeg', quality);
+    canvas.toBlob(resolve, type, quality);
   });
 }
 
@@ -125,10 +125,11 @@ async function loadDrawableImage(file: File) {
   return loadImageElement(file);
 }
 
-async function createCompressedJpeg(
+async function createCompressedImage(
   source: CanvasImageSource & { width: number; height: number },
   maxDimension: number,
-  quality: number
+  quality: number,
+  jpeg: boolean
 ) {
   const scale = Math.min(
     1,
@@ -141,11 +142,14 @@ async function createCompressedJpeg(
 
   if (!context) return null;
 
-  context.fillStyle = '#ffffff';
-  context.fillRect(0, 0, width, height);
   context.drawImage(source, 0, 0, width, height);
 
-  return canvasToJpegBlob(canvas, quality);
+  const blob = await canvasBlob(canvas, 'image/webp', quality);
+  if (blob?.type === 'image/webp') return blob;
+  // Unsupported WebP encoders return PNG. Preserve transparency for non-JPEGs.
+  if (!jpeg) return blob?.type === 'image/png' ? blob : null;
+  const fallback = await canvasBlob(canvas, 'image/jpeg', quality);
+  return fallback?.type === 'image/jpeg' ? fallback : null;
 }
 
 async function compressImageForUpload(file: File) {
@@ -154,20 +158,29 @@ async function compressImageForUpload(file: File) {
   const source = await loadDrawableImage(file);
   let bestBlob: Blob | null = null;
 
-  for (const attempt of COMPRESSION_ATTEMPTS) {
-    const blob = await createCompressedJpeg(
-      source,
-      attempt.maxDimension,
-      attempt.quality
-    );
-    if (!blob) continue;
-
-    bestBlob = !bestBlob || blob.size < bestBlob.size ? blob : bestBlob;
-    if (blob.size <= TARGET_IMAGE_BYTES) break;
-  }
-
-  if ('close' in source && typeof source.close === 'function') {
-    source.close();
+  try {
+    const jpeg =
+      file.type.toLowerCase() === 'image/jpeg' ||
+      (!file.type && /\.jpe?g$/i.test(file.name));
+    if (
+      file.size <= TARGET_IMAGE_BYTES &&
+      Math.max(source.width, source.height) <= 1600 &&
+      (jpeg || file.type === 'image/webp' || file.type === 'image/avif')
+    )
+      return file;
+    for (const attempt of COMPRESSION_ATTEMPTS) {
+      const blob = await createCompressedImage(
+        source,
+        attempt.maxDimension,
+        attempt.quality,
+        jpeg
+      );
+      if (!blob || !blob.size) continue;
+      if (!bestBlob || blob.size < bestBlob.size) bestBlob = blob;
+      if (blob.size <= TARGET_IMAGE_BYTES) break;
+    }
+  } finally {
+    if ('close' in source && typeof source.close === 'function') source.close();
   }
 
   if (!bestBlob) return file;
@@ -176,8 +189,14 @@ async function compressImageForUpload(file: File) {
     return file;
   }
 
-  return new File([bestBlob], `${getBaseFileName(file.name)}.jpg`, {
-    type: 'image/jpeg',
+  const extension =
+    bestBlob.type === 'image/webp'
+      ? 'webp'
+      : bestBlob.type === 'image/png'
+        ? 'png'
+        : 'jpg';
+  return new File([bestBlob], `${getBaseFileName(file.name)}.${extension}`, {
+    type: bestBlob.type,
     lastModified: file.lastModified,
   });
 }

@@ -50,16 +50,12 @@ async function removeUploadedProductImages(imageUrls: string[]) {
   await removeStorageObjects(paths, 'newly uploaded');
 }
 
-function refreshProduct(
-  product: unknown,
-  oldProduct?: unknown,
-  options: { expireImmediately?: boolean } = {}
-) {
+function refreshProduct(product: unknown, oldProduct?: unknown) {
   try {
     revalidateProductContent({
       slug: getProductSlugFromUnknown(product),
       oldSlug: getProductSlugFromUnknown(oldProduct),
-      expireImmediately: options.expireImmediately,
+      records: [product, oldProduct],
     });
   } catch (error) {
     console.error('[Me Products] Product revalidation failed:', error);
@@ -138,7 +134,7 @@ export async function PUT(
 
     const { data: existing } = await supabase
       .from('products')
-      .select('id, name, public_id, images')
+      .select('id, name, public_id, images, owner, featured')
       .eq('id', productId)
       .eq('owner', userId)
       .maybeSingle();
@@ -462,7 +458,7 @@ export async function DELETE(
 
     const { data: existing, error: fetchError } = await supabase
       .from('products')
-      .select('id, name, public_id, images')
+      .select('id, name, public_id, images, owner, featured')
       .eq('id', productId)
       .eq('owner', userId)
       .maybeSingle();
@@ -502,7 +498,7 @@ export async function DELETE(
         .filter((path): path is string => path !== null),
       'deleted product'
     );
-    refreshProduct(undefined, existing, { expireImmediately: true });
+    refreshProduct(undefined, existing);
     return NextResponse.json({
       success: true,
       message: 'Prenda eliminada correctamente',

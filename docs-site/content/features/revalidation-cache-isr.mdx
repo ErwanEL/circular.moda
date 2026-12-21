@@ -4,129 +4,35 @@ title: Revalidation cache ISR
 
 # Revalidation cache ISR
 
-## Version simple
+## Principe
 
-Le site utilise le cache Next.js et l'ISR pour rendre le catalogue rapide sans
-servir des donnees trop anciennes.
+La page d’accueil et les fiches utilisent la régénération statique à la demande. Le délai par défaut est de 3 600 secondes. Une fois ce délai écoulé, le prochain accès peut encore recevoir la version précédente pendant la régénération. Une mutation connue expire immédiatement les dépendances concernées.
 
-Les pages `/products`, `/products/[slug]` et `/user/[id]` ont un fallback de 5
-minutes. Quand le site cree, modifie ou supprime un produit, il declenche aussi
-une revalidation ciblee pour rafraichir plus vite les pages et les tags cache.
+| Page | Données | Invalidation |
+| --- | --- | --- |
+| Accueil | Huit cartes au maximum, six sur mobile | `products-featured` quand la sélection est touchée ou incertaine |
+| Catalogue | Listes filtrées, pagination et options en cache. Rendu dynamique selon la recherche | `products` |
+| Fiche | Métadonnées et page partagent une lecture par UUID | `product:{public_id}` |
+| Autres annonces du vendeur | Profil public, total et sept annonces au plus | `product-seller:{owner}` |
+| Suggestions | Groupes partagés de sept références, six affichées au plus | Une étiquette par UUID du groupe |
+| Vitrine et ancienne URL vendeur | Rendu dynamique | Relecture du profil et expiration du groupe vendeur |
+| Sitemap | Index paginé des chemins et vendeurs | `products` et chemin `/sitemap.xml` |
 
-Cette feature est transverse : elle touche le catalogue, les pages produit,
-l'espace vendeur, l'admin, le sitemap et les scripts externes.
+Le réservoir de suggestions contient au plus 1 000 UUID. Il se renouvelle avec son délai. Une suppression expire les cartes concernées. Une référence encore dans le réservoir ne fait donc pas revenir le produit supprimé. Un nouveau produit peut attendre le renouvellement pour apparaître dans les suggestions.
 
-## Version detaillee
+## Modifications depuis le site
 
-<details>
-<summary><strong>Services utilises</strong></summary>
+Les routes de création administrateur et vendeur, édition et suppression vendeur appellent `revalidateProductContent`. Les anciens et nouveaux chemins sont invalidés. Les anciennes URL contenant le même UUID affichent la fiche courante et déclarent son URL canonique. Les modifications de profil et de vitrine expirent les données du vendeur. Une erreur de lecture de la fiche remonte au moteur de rendu pour éviter de mémoriser une fausse absence.
 
-- **Next.js App Router** avec `revalidate`.
-- **Next.js `unstable_cache`** pour les lectures data.
-- **`revalidateTag` et `revalidatePath`** pour invalider les caches.
-- **Vercel** pour executer l'ISR en production.
-- **Supabase** comme source de donnees produit.
+## Changements directs dans Supabase
 
-</details>
+Appeler `POST /api/revalidate` avec le secret serveur `REVALIDATE_SECRET` dans l’en-tête `x-revalidate-secret`. Ne jamais exposer le secret côté navigateur. Envoyer le type INSERT, UPDATE ou DELETE, les lignes disponibles dans `record` et `old_record` avec `public_id`, `name`, `owner` et `featured`. Pour UPDATE, fournir les deux états. Les paramètres `slug`, `oldSlug`, `oldRecord` et `paths` restent acceptés.
 
-<details>
-<summary><strong>Constantes de cache</strong></summary>
+Un événement sans informations suffisantes expire toutes les fiches via `product-details`. Pour une mise à jour en masse, privilégier un appel global à la fin du traitement. Vérifier les chemins retournés et relire un produit. Le 21 décembre 2026, la table produits ne contenait aucun déclencheur applicatif. Une édition SQL isolée ne garantit donc pas de notification.
 
-La couche produit utilise :
+## Pilote six heures
 
-- `PRODUCTS_ISR_SECONDS = 300` ;
-- tag global `products` ;
-- tags detail `product:{slug}`.
-
-Les helpers dans `src/app/lib/products.ts` cachent :
-
-- tous les produits ;
-- les produits featured ;
-- les pages paginees ;
-- les options de filtres ;
-- les produits par slug.
-
-</details>
-
-<details>
-<summary><strong>Pages avec ISR</strong></summary>
-
-Pages publiques principales :
-
-- `/products` : `revalidate = 300` ;
-- `/products/[slug]` : `revalidate = 300` ;
-- `/user/[id]` : `revalidate = 300`.
-
-Les pages detail produit et vendeur gardent `dynamicParams = true`, ce qui
-permet de generer des pages non connues au build.
-
-</details>
-
-<details>
-<summary><strong>Revalidation applicative</strong></summary>
-
-La fonction centrale est `revalidateProductContent`.
-
-Elle invalide toujours :
-
-- le path `/products` ;
-- le tag `products`.
-
-Si un slug est connu, elle invalide aussi :
-
-- le path `/products/{slug}` ;
-- le tag `product:{slug}`.
-
-Si un ancien slug est fourni, l'ancien path et l'ancien tag sont aussi
-invalides. C'est important en cas de renommage produit.
-
-Les mutations qui l'appellent :
-
-- creation admin ;
-- creation vendeur ;
-- edition vendeur ;
-- suppression vendeur.
-
-Pour une suppression, `expireImmediately` peut forcer une expiration plus
-agressive.
-
-</details>
-
-<details>
-<summary><strong>Revalidation externe</strong></summary>
-
-Endpoint :
-
-```http
-POST /api/revalidate
-```
-
-Secrets acceptes :
-
-- header `x-revalidate-secret` ;
-- header `Authorization: Bearer ...` ;
-- champ JSON `secret` ;
-- query param `secret`.
-
-La route lit `slug`, `oldSlug`, `record`, `oldRecord`, `old_record` et `paths`.
-Elle peut donc etre appelee par un webhook, un script ou une Edge Function qui
-ne connait pas exactement le format final du slug.
-
-</details>
-
-<details>
-<summary><strong>Points d'attention</strong></summary>
-
-- `GET /api/products` renvoie `Cache-Control: no-store`, mais ses donnees
-  peuvent venir des helpers `unstable_cache`.
-- Les scripts qui modifient Supabase directement ne declenchent pas
-  automatiquement `revalidateProductContent`.
-- Les produits featured modifies par script peuvent attendre le fallback ISR si
-  aucune revalidation externe n'est appelee.
-- Les pages vendeur utilisent aussi ISR, mais `revalidateProductContent` ne
-  revalide pas encore explicitement `/user/[id]`.
-
-</details>
+Le plafond statique de la route est de 21 600 secondes. La durée effective dépend du minimum des lectures. Spécifier uniquement dans l’environnement de prévisualisation `PRODUCT_ISR_PILOT_IDS` avec quelques UUID séparés par des virgules. Utiliser la même valeur à la compilation et au démarrage. Sans sélection, chaque fiche reste à une heure. Vérifier les délais dans le manifeste de pré-rendu et les suppressions avant toute extension. Pour revenir à une heure, retirer la variable puis reconstruire et invalider les fiches existantes.
 
 <details>
 <summary><strong>Ou modifier quoi ?</strong></summary>
@@ -170,6 +76,7 @@ Tests manuels :
 Tests techniques :
 
 ```bash
+npm test
 npm run build
 ```
 

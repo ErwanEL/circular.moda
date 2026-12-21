@@ -15,6 +15,7 @@ import {
   type ProcessedImage,
 } from '../lib/product-images';
 import type { User } from '../lib/types';
+import { sellerPath } from '../lib/profile-identity';
 
 type ProductDetailProps = {
   product: Product;
@@ -26,7 +27,6 @@ type ProductDetailProps = {
   suggestedProducts?: ProductCardItem[];
   sellerProducts?: ProductCardItem[];
   sellerFirstName?: string | null;
-  sellerUserId?: string | null;
 };
 
 type ProductCardItem = {
@@ -52,7 +52,6 @@ export default function ProductDetail({
   rating = { value: 5.0, count: 345 },
   sellerProducts = [],
   sellerFirstName = null,
-  sellerUserId = null,
   suggestedProducts = [],
 }: ProductDetailProps) {
   const [shareUrl, setShareUrl] = useState('');
@@ -128,9 +127,9 @@ export default function ProductDetail({
                   Otras publicaciones del mismo vendedor en circular.moda
                 </p>
               </div>
-              {sellerUserId && (
+              {user?.id && (
                 <Link
-                  href={`/user/${sellerUserId}`}
+                  href={sellerPath(user)}
                   className="text-sm font-semibold text-primary-800 hover:underline"
                 >
                   Ver vitrina completa

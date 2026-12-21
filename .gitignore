@@ -20,4 +20,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # vercel
-.vercel/ 
+.vercel/
+
+# Local Supabase image backups
+/.local-backups/

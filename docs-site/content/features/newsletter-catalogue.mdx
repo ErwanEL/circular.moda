@@ -4,6 +4,37 @@ title: Newsletter catalogue automatique
 
 # Newsletter catalogue automatique
 
+## Suivi dans le dashboard local
+
+La [page Brevo](http://127.0.0.1:3001/?section=brevo) interroge deux services
+indépendamment à chaque actualisation manuelle.
+
+- Supabase renvoie uniquement des totaux pour les abonnements et les cycles
+  du catalogue créés sur les 30 derniers jours. Les compteurs de statut
+  décrivent les cycles enregistrés, pas chaque tentative du cron.
+- Brevo vérifie la liste catalogue, la liste utilisateurs si configurée,
+  l’expéditeur et la présence du webhook. Les statistiques transactionnelles
+  et les campagnes marketing concernent tout le compte.
+
+L’inventaire affiché en tête de page distingue le relevé manuel de la console
+Brevo, daté et conservé dans `dashboard/.local/brevo-console.json`, des réponses
+API. Le relevé contient des effectifs et des informations sur les campagnes et
+les modèles, sans les fiches individuelles. Les listes USERS (4) et CATALOGUE
+NEWSLETTER (3) ont été identifiées dans le compte Circular.moda. Les effectifs
+des listes peuvent se recouper. Le bouton d’actualisation ne modifie pas ce relevé.
+
+Une clé dédiée de lecture peut être saisie dans le dashboard. Une fois validée
+sur la liste catalogue, elle est enregistrée dans `dashboard/.local/brevo.key`
+avec accès limité au propriétaire. Sinon, le serveur utilise la clé Brevo
+locale du site. Le diagnostic est conservé dans `dashboard/.local/brevo.json`.
+Ces fichiers restent hors Git. Le dashboard ne modifie aucun contact, ne
+déclenche aucun envoi et ne remplace pas les variables de Vercel.
+
+En cas de refus, comparer les [clés du compte](https://app.brevo.com/settings/keys/api),
+les [contrôles IP](https://app.brevo.com/security/authorised_ips) et les
+[logs Vercel](https://vercel.com/circular-modas-projects/circular.moda/logs).
+Un test local réussi ne garantit pas que le cron de production est autorisé.
+
 ## Version simple
 
 La newsletter catalogue permet a une personne de laisser son email pour recevoir

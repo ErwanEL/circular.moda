@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useCallback, useEffect } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { getImageProxyUrl, THUMB_SIZE } from '../lib/product-images';
 import { ExternalImage } from './external-image';
 
@@ -23,7 +23,7 @@ export function ProductImageGallery({
   images,
   productSku,
 }: ProductImageGalleryProps) {
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [requestedIndex, setSelectedImageIndex] = useState(0);
   const [isZooming, setIsZooming] = useState(false);
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const zoomPaneRef = useRef<HTMLDivElement>(null);
@@ -34,22 +34,11 @@ export function ProductImageGallery({
     (img) => img && img.url && img.url.trim() !== ''
   );
 
-  // Always get the first available image or the selected one
-  // This ensures consistent rendering for both single and multiple images
-  const currentImage =
-    validImages.length > 0
-      ? validImages[Math.min(selectedImageIndex, validImages.length - 1)] ||
-        validImages[0]
-      : null;
+  const selectedImageIndex =
+    requestedIndex < validImages.length ? requestedIndex : 0;
+  const currentImage = validImages[selectedImageIndex];
   const canZoom = Boolean(currentImage?.url);
   const isInitialImage = selectedImageIndex === 0;
-
-  // Reset selected index if it's out of bounds
-  useEffect(() => {
-    if (selectedImageIndex >= validImages.length && validImages.length > 0) {
-      setSelectedImageIndex(0);
-    }
-  }, [validImages.length, selectedImageIndex]);
 
   const updateZoomPane = useCallback(
     (e: React.MouseEvent) => {
@@ -164,13 +153,6 @@ export function ProductImageGallery({
     updateZoomPane(e);
   };
 
-  useEffect(() => {
-    if (zoomPaneRef.current) {
-      zoomPaneRef.current.style.opacity = '0';
-      setIsZooming(false);
-    }
-  }, [selectedImageIndex]);
-
   // If no images, show placeholder
   if (!currentImage || !currentImage.url || validImages.length === 0) {
     return (
@@ -212,19 +194,23 @@ export function ProductImageGallery({
             {validImages.map((image, index) => {
               // Use a more stable key combining index and filename/url
               const imageKey = image.filename || image.url || `image-${index}`;
-              const thumbSrc = image.originalUrl?.includes(
-                'supabase.co/storage'
-              )
-                ? getImageProxyUrl(image.originalUrl, {
-                    w: THUMB_SIZE,
-                    h: THUMB_SIZE,
-                  })
-                : image.url;
+              // The first full image is already loaded and remains reusable after selection.
+              const thumbSrc =
+                index !== 0 &&
+                image.originalUrl?.includes('supabase.co/storage')
+                  ? getImageProxyUrl(image.originalUrl, {
+                      w: THUMB_SIZE,
+                      h: THUMB_SIZE,
+                    })
+                  : image.url;
               return (
                 <button
                   key={`${index}-${imageKey}`}
                   type="button"
-                  onClick={() => setSelectedImageIndex(index)}
+                  onClick={() => {
+                    handleMouseLeave();
+                    setSelectedImageIndex(index);
+                  }}
                   className={`h-20 w-20 flex-shrink-0 overflow-hidden rounded-md border-2 bg-gray-50 transition-colors dark:bg-gray-900 ${
                     selectedImageIndex === index
                       ? 'border-blue-500 ring-2 ring-blue-200'

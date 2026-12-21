@@ -26,7 +26,7 @@ externes non autorisees.
 - **Supabase Storage** pour les images originales.
 - **Next.js route handler** pour `/api/image`.
 - **Sharp** pour resize, orientation et conversion WebP.
-- **Next.js `unstable_cache`** pour le cache data partage.
+- **CDN** pour le cache partagé des images.
 - **Cache memoire par instance** pour eviter des fetchs repetes.
 
 </details>
@@ -62,32 +62,23 @@ La route :
 
 1. decode l'URL source ;
 2. verifie que l'URL est une URL publique Supabase Storage autorisee ;
-3. construit une cle de cache avec `CACHE_VERSION`, l'URL, `w` et `h` ;
-4. tente le cache memoire en production ;
-5. sinon utilise `unstable_cache` ;
-6. fetch l'image source ;
-7. detecte le `content-type` ;
-8. applique Sharp si un resize est demande ;
-9. corrige certains cas d'orientation EXIF ;
-10. convertit en WebP avec qualite 85 quand `w` ou `h` est present ;
-11. renvoie l'image avec `Cache-Control`.
-
-En developpement, le cache memoire est desactive pour faciliter les tests.
+3. normalise les paramètres et vérifie les dimensions autorisées ;
+4. consulte le cache des résultats puis celui des sources sur cette instance ;
+5. télécharge la source manquante avec `no-store` et partage la lecture entre variantes ;
+6. si nécessaire, Sharp corrige l’orientation, redimensionne sans agrandir et encode en WebP (qualité 84, effort 1). Un WebP déjà adapté est réutilisé ;
+7. en cas d’échec de transformation, sert la source.
 
 </details>
 
 <details>
 <summary><strong>Cache</strong></summary>
 
-Constantes actuelles :
+- Sources en mémoire par instance, 8 Mio maximum pendant 120 secondes.
+- Résultats en mémoire par instance, 24 Mio maximum pendant sept jours.
+- Navigateur et CDN, sept jours puis un jour de revalidation en arrière-plan.
 
-- `CACHE_MAX_ENTRIES = 200`
-- `CACHE_MAX_AGE = 7 jours`
-- `DATA_CACHE_REVALIDATE = 7 jours`
-- `CACHE_VERSION = 'v3'`
-
-Si le pipeline change les octets de sortie, il faut augmenter `CACHE_VERSION`.
-Cela evite de continuer a servir d'anciennes images transformees.
+Pour une modification visible immédiatement, versionner l’URL. Un remplacement
+au même chemin peut laisser une ancienne version en cache.
 
 </details>
 
@@ -95,8 +86,7 @@ Cela evite de continuer a servir d'anciennes images transformees.
 <summary><strong>Pourquoi l'URL peut contenir .jpg mais servir du WebP</strong></summary>
 
 Le parametre `url` de `/api/image` contient l'URL du fichier original Supabase.
-Ce fichier peut etre un `.jpg`, surtout depuis que la preparation client exporte
-les images compressees en JPEG avant l'upload.
+Ce fichier peut être un JPEG historique ou un WebP envoyé par le navigateur.
 
 La reponse de `/api/image` est independante de cette extension source. Quand un
 parametre `w` ou `h` est fourni, la route utilise Sharp, redimensionne l'image

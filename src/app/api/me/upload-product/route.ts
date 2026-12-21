@@ -14,6 +14,7 @@ function refreshPublishedProduct(product: unknown) {
   try {
     revalidateProductContent({
       slug: getProductSlugFromUnknown(product),
+      records: [product],
     });
   } catch (error) {
     console.error('[Me Upload] Product revalidation failed:', error);

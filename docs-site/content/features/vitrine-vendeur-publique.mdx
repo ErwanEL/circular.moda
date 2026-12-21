@@ -72,9 +72,21 @@ présente sans propriétaire, pour éviter la réattribution des anciens liens.
 - Les métadonnées canonical/Open Graph, le sitemap, le partage et les liens
   vendeurs utilisent la nouvelle adresse.
 - La résolution des vitrines est dynamique pour éviter un pseudo obsolète
-  après modification ; les produits conservent leur cache existant.
+  après modification. Le tag vendeur expire aussi les fiches qui affichent son profil.
 - Le composant partagé `ui/seller-storefront.tsx` conserve les cartes, le prénom,
   le badge premium et le partage, et ajoute le lien Instagram.
+
+### Lectures publiques
+
+Le registre des pseudos et le profil public sont lus en une requête. La
+vitrine compte les cartes déjà chargées. La route numérique lit seulement
+l’identifiant et le pseudo. Une erreur de base remonte au serveur, une
+réservation sans propriétaire reste une 404.
+
+La fiche utilise `sellerPath` et récupère le profil court, le nombre total de
+produits et sept cartes au maximum dans une requête. Les colonnes publiques
+sont définies dans `src/app/lib/public-sellers.ts`. Les données de session et
+les favoris restent hors du cache partagé.
 
 ### Tests
 

@@ -58,3 +58,36 @@ test('rejects product images over the server-side size limit', () => {
 
   assert.match(validation.error ?? '', /Cada foto debe pesar menos/);
 });
+
+test('rejects an invalid batch before its first upload and permits edits without new files', async () => {
+  const { validateUploadedProductImages } = await import(
+    './uploaded-image-file.ts'
+  );
+  const jpg = () => new File(['photo'], 'product.jpg', { type: 'image/jpeg' });
+  assert.deepEqual(validateUploadedProductImages([]), {});
+  assert.deepEqual(validateUploadedProductImages([jpg(), jpg()]), {});
+  assert.ok(
+    validateUploadedProductImages([jpg(), new File([], 'empty.jpg')]).error
+  );
+  assert.ok(
+    validateUploadedProductImages([jpg(), new File(['text'], 'wrong.txt')])
+      .error
+  );
+  assert.ok(
+    validateUploadedProductImages(Array.from({ length: 6 }, jpg)).error
+  );
+  assert.ok(
+    validateUploadedProductImages(
+      Array.from(
+        { length: 5 },
+        () => new File([new Uint8Array(800000)], 'large.jpg')
+      )
+    ).error
+  );
+  assert.deepEqual(
+    getUploadedImageMetadata(
+      new File(['webp'], 'x.jpg', { type: 'image/webp' })
+    ),
+    { contentType: 'image/webp', extension: 'webp' }
+  );
+});

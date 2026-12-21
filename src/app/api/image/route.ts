@@ -3,7 +3,9 @@ import { NextRequest, NextResponse } from 'next/server';
 
 // Binary images belong in the CDN, not Next.js's serialized Data Cache.
 const CACHE_MAX_AGE = 60 * 60 * 24 * 7;
-const imageCache = new ImageMemoryCache(32 * 1024 * 1024, CACHE_MAX_AGE * 1000);
+const imageCache = new ImageMemoryCache(24 * 1024 * 1024, CACHE_MAX_AGE * 1000);
+// Coalesce the original download when gallery and card variants miss together.
+const sources = new ImageMemoryCache(8 * 1024 * 1024, 120_000);
 
 function isAllowedSupabaseUrl(url: string): boolean {
   const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -26,66 +28,35 @@ async function fetchAndProcessImage(
   w?: number,
   h?: number
 ): Promise<{ body: Buffer; contentType: string }> {
-  const res = await fetch(sourceUrl, {
-    headers: { 'User-Agent': 'ModaCircular-ImageProxy/1.0' },
-    cache: 'no-store',
-    signal: AbortSignal.timeout(15000),
-  });
+  const original = await sources.get(sourceUrl, async () => {
+    const res = await fetch(sourceUrl, {
+      headers: { 'User-Agent': 'ModaCircular-ImageProxy/1.0' },
+      cache: 'no-store',
+      signal: AbortSignal.timeout(15000),
+    });
 
-  if (!res.ok) {
-    throw new Error(`Upstream returned ${res.status}`);
-  }
-
-  let contentType = 'image/jpeg';
-  const contentTypeHeader = res.headers.get('content-type');
-  if (contentTypeHeader?.startsWith('image/')) {
-    contentType = contentTypeHeader.split(';')[0].trim();
-  }
-
-  const arrayBuffer = await res.arrayBuffer();
-  let buffer: Buffer = Buffer.from(arrayBuffer);
-
-  if ((w !== undefined && w > 0) || (h !== undefined && h > 0)) {
-    try {
-      const sharp = (await import('sharp')).default;
-      let pipeline = sharp(buffer);
-      // Auto-orient only genuinely-sideways photos: a 90°/270° EXIF tag on a
-      // landscape-stored image. Portrait images carrying such a tag are already
-      // upright (stale tag) and must be left alone.
-      try {
-        const meta = await sharp(buffer).metadata();
-        const orientation = meta.orientation ?? 1;
-        const isQuarterTurn = orientation >= 5 && orientation <= 8;
-        if (
-          isQuarterTurn &&
-          typeof meta.width === 'number' &&
-          typeof meta.height === 'number' &&
-          meta.width > meta.height
-        ) {
-          pipeline = pipeline.rotate();
-        }
-      } catch {
-        // If metadata can't be read, leave orientation untouched.
-      }
-      const width = w && w > 0 ? w : undefined;
-      const height = h && h > 0 ? h : undefined;
-      if (width ?? height) {
-        pipeline = pipeline.resize(width, height, {
-          fit: 'inside',
-          withoutEnlargement: true,
-        });
-      }
-      buffer = await pipeline.webp({ quality: 85 }).toBuffer();
-      contentType = 'image/webp';
-    } catch {
-      // Keep original buffer and contentType if sharp fails
+    if (!res.ok) {
+      throw new Error(`Upstream returned ${res.status}`);
     }
-  }
 
-  return {
-    body: buffer,
-    contentType,
-  };
+    let contentType = 'image/jpeg';
+    const contentTypeHeader = res.headers.get('content-type');
+    if (contentTypeHeader?.startsWith('image/')) {
+      contentType = contentTypeHeader.split(';')[0].trim();
+    }
+
+    return { body: Buffer.from(await res.arrayBuffer()), contentType };
+  });
+  if (!w && !h) return original;
+  try {
+    const { resizeProductImage } = await import(
+      '../../lib/resize-product-image'
+    );
+    const body = await resizeProductImage(original.body, w, h);
+    return { body, contentType: 'image/webp' };
+  } catch {
+    return original;
+  }
 }
 
 export async function GET(request: NextRequest) {
