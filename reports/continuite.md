@@ -37,7 +37,24 @@ Les deux inventaires distants concordent. Taille et empreinte contrôlées pour 
 
 Le dossier entier est exclu de Git. Il ne sera pas récupéré lors d’un clonage et peut être perdu avec le disque ou lors d’un nettoyage des fichiers ignorés. Conserver cette copie avant toute optimisation des médias.
 
-## Base et restauration à valider
+## Restauration locale du catalogue vérifiée
+
+**21 décembre 2026, 14 h 34 UTC** — copie du catalogue dans `.local-backups/supabase-2026-12-21/catalogue.json` avec empreinte SHA-256 séparée. Volume de 724 691 octets hors photos. Les deux fichiers sont réservés au compte local et exclus de Git. La lecture Supabase a vérifié que les 980 produits avaient chacun un vendeur existant. Les 128 identifiants vendeur sont conservés sans exporter les comptes.
+
+- PostgreSQL en mémoire avec PGlite a restauré les 980 produits dans une table isolée. Les 980 adresses produit sont distinctes. Les 2 322 références photo correspondent aux empreintes et tailles de la sauvegarde locale. Restauration, contrôles et décodage de l’échantillon en 3,4 secondes, hors compilation. Une copie volontairement altérée a été refusée.
+- Une copie temporaire du site Next.js 16.0.7 a servi dix fiches réparties dans le catalogue. Les dix réponses HTTP 200 contenaient leur adresse canonique. Le proxy local a servi les 27 photos en WebP. Le test remplace les vendeurs par un profil fictif et simule l’API en local. Il ne vérifie ni les sessions réelles ni la mise en page dans un navigateur.
+- Pour rejouer sans télécharger de données, lancer depuis la racine les commandes suivantes. La seconde démarre deux serveurs sur la boucle locale puis les ferme.
+
+```sh
+node --experimental-strip-types scripts/capacity/catalogue.mjs restore 2026-12-21
+node --experimental-strip-types scripts/capacity/catalogue.mjs preview 2026-12-21
+```
+
+Pour une nouvelle sauvegarde, utiliser `snapshot AAAA-MM-JJ` à la place de `restore 2026-12-21` avec un inventaire média de la même date. Cette opération lit Supabase et refuse d’écraser un fichier existant. Rejouer les contrôles sur la nouvelle copie.
+
+## Sauvegarde complète et restauration à valider
+
+Les comptes, droits, autres tables et fonctions de la base ne sont pas couverts. Le catalogue et les images restent sur le même disque que le projet. Seul le volume interne était monté lors du contrôle et aucun accès PostgreSQL direct n’était configuré dans le projet. Ne pas utiliser cet essai comme validation d’une bascule complète.
 
 **Contrôle du 21 décembre, 12 h 48 UTC** — [compteurs Free vérifiés](./supabase-2026-12-21.md). Le stockage moyen atteint 94,4 %. Les marges de 3,712 Go hors cache et 4,386 Go en cache permettent une première copie de 948,52 Mo au rythme observé. FileVault est actif sur le Mac. La destination de la sauvegarde de base et l’accès PostgreSQL restent à valider. Les dix compteurs Vercel ont également été relevés à 12 h 49 UTC et consignés dans le journal privé.
 

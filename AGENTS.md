@@ -47,6 +47,7 @@ reports/vercel-2026-12-21.md et reports/supabase-2026-12-21.md. Les jauges
 sont des instantanés et les gains sont des objectifs à vérifier.
 
 État au 21 décembre 2026 — le lot 01 reste partiel. Lire reports/continuite.md.
+Le catalogue a été restauré en local avec contrôle des images. La copie complète hors disque reste à faire.
 Le lot 02 a été testé localement sans déploiement. Voir reports/isr-2026-12-21.md.
 Conserver le délai d’une heure par défaut. Avant tout pilote à six heures,
 vérifier les invalidations des mises à jour externes. Comparer les unités ISR
