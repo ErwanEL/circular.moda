@@ -4,6 +4,21 @@ title: Couche data Supabase et APIs publiques
 
 # Couche data Supabase et APIs publiques
 
+## Explorer la structure
+
+Ouvrir [Supabase dans le dashboard local](http://127.0.0.1:3001/?section=schema)
+pour parcourir les tables du schéma `public`, les colonnes et les clés étrangères.
+« Actualiser la structure » interroge les catalogues PostgreSQL via la
+[requête en lecture seule de Supabase](https://supabase.com/docs/reference/api/v1-read-only-query).
+La vue affiche uniquement la structure. Les références vers d’autres schémas
+comme `auth.users` sont indiquées sans charger leur contenu.
+
+Le serveur local utilise `SUPABASE_ACCESS_TOKEN` et vérifie l’identifiant
+du projet dans `NEXT_PUBLIC_SUPABASE_URL` avant chaque actualisation.
+La dernière copie valide reste dans `dashboard/.local/schema-public.json`,
+hors Git. En cas d’échec, vérifier l’accès du jeton au projet et la connexion.
+La consultation de la copie locale fonctionne hors ligne.
+
 ## Version simple
 
 La plupart des donnees du site viennent de Supabase : produits, vendeurs,

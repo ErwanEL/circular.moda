@@ -1,10 +1,36 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Dashboard local
+
+Lancer `npm run dashboard:dev` depuis la racine puis ouvrir
+[Moda Circular](http://127.0.0.1:3001/). L’application Next.js dans
+`dashboard/` utilise les dépendances de la racine et sa propre feuille de
+styles. Vérifier la compilation avec `npm run dashboard:build`.
+
+La recherche (⌘ K ou Ctrl K) parcourt les titres et les services.
+Dans [Documentation](http://127.0.0.1:3001/?section=docs), la recherche porte
+aussi sur le contenu des fichiers texte. Les PDF et images sont indexés
+par leur nom. Pour les outils du site, lancer en parallèle
+`npm run dev -- -H 127.0.0.1` (port 3000).
+
+[Liens utiles](http://127.0.0.1:3001/?section=links) regroupe les consoles
+externes. Si Chrome bloque des onglets lors de l’ouverture groupée, chaque
+lien reste accessible séparément. Les services conservent leurs propres accès.
+
+La galerie dans [Paramètres](http://127.0.0.1:3001/?section=settings)
+utilise les composants et les thèmes de l’archive `@personal-hub/ui`
+installée depuis `vendor/`. Le HUB peut rester fermé.
+
 ## Documentation locale
 
-La documentation interne vit dans `docs-site/` sous forme d'app Nextra separee.
-Elle reste locale pour l'instant et sert de reference commune pour les humains
-et les agents IA qui travaillent sur le projet.
+Le dashboard affiche directement les sources de `docs-site/content/`,
+`docs/`, `reports/` et les guides du dépôt. Les rubriques et les guides
+complémentaires sont définis dans `dashboard/app/library.ts`. Les fichiers
+SQL, les exemples et les rapports sont en lecture seule. Les médias restent
+dans `docs/imports/`. Après modification, recharger la page pour relire le fichier.
+
+Vérifier le lecteur avec `npm run dashboard:test`. Nextra reste disponible
+pour contrôler la compatibilité des sources MDX avec l’ancienne interface.
 
 Installer les dependances :
 

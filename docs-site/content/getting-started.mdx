@@ -6,30 +6,24 @@ title: Demarrage local
 
 ## Documentation
 
-Installer les dependances de l'app principale et de la doc :
+Depuis la racine du dépôt, démarrer le dashboard local.
 
 ```bash
 npm install
-npm install --prefix docs-site
+npm run dashboard:dev
 ```
 
-Lancer la doc :
+Ouvrir [Documentation](http://127.0.0.1:3001/?section=docs) ou
+[Liens utiles](http://127.0.0.1:3001/?section=links).
 
-```bash
-npm run docs:dev
-```
+Pour vérifier la bibliothèque et la compilation, lancer `npm run dashboard:test`
+puis `npm run dashboard:build`.
 
-URL locale :
+### Ancienne interface Nextra
 
-```text
-http://localhost:3002
-```
-
-Verifier que la doc compile :
-
-```bash
-npm run docs:build
-```
+Pour tester spécifiquement Nextra sur le port 3002, lancer
+`npm install --prefix docs-site` puis `npm run docs:dev`.
+La commande `npm run docs:build` vérifie cette version.
 
 ## Application principale
 
