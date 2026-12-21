@@ -1,35 +1,39 @@
 'use client';
 
+import { displayTitle } from '../lib/display-title';
 import { useEffect, useState } from 'react';
 import { createClient } from '../lib/supabase/client';
 import {
   argentinaPhoneToLocalInput,
   normalizeArgentinaPhone,
 } from '../lib/argentina-phone';
+import { Card, Alert, Spinner } from '@/app/ui/primitives/feedback';
 import {
-  Card,
-  Alert,
-  Spinner,
   Modal,
   ModalHeader,
   ModalBody,
   ModalFooter,
-} from 'flowbite-react';
+} from '../ui/primitives/modal';
 import Button from '../ui/button';
 import InstagramFollowBanner from '../ui/instagram-follow-banner';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import ProfileForm from './ui/profile-form';
+import StorefrontForm from './ui/storefront-form';
+import type { StorefrontSettings } from '../lib/storefront';
+import { sellerPath } from '../lib/profile-identity';
 import {
   BoostTeaserButton,
   MonetizationTeaserProvider,
   PlusTeaserCard,
 } from './ui/monetization-teasers';
 
-interface UserProfile {
+interface UserProfile extends Partial<StorefrontSettings> {
   id: number;
   name: string;
+  username: string;
+  instagram_username: string | null;
   phone: string | null;
   email: string | null;
 }
@@ -62,6 +66,8 @@ export default function MePage() {
     text: string;
   } | null>(null);
   const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
+  const [instagram, setInstagram] = useState('');
   const [phone, setPhone] = useState('');
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -107,6 +113,8 @@ export default function MePage() {
         setUserProfile(data.user);
         setProducts(data.products || []);
         setName(data.user?.name || '');
+        setUsername(data.user?.username || '');
+        setInstagram(data.user?.instagram_username || '');
         setPhone(argentinaPhoneToLocalInput(data.user?.phone || ''));
       } catch (error) {
         console.error('Error:', error);
@@ -139,7 +147,12 @@ export default function MePage() {
       const response = await fetch('/api/me', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), phone: fullPhone }),
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: fullPhone,
+          username,
+          instagram_username: instagram,
+        }),
       });
 
       const data = await response.json();
@@ -148,6 +161,8 @@ export default function MePage() {
       }
 
       setUserProfile(data.user);
+      setUsername(data.user.username);
+      setInstagram(data.user.instagram_username || '');
       setMessage({ type: 'success', text: 'Perfil actualizado' });
     } catch (error) {
       setMessage({
@@ -257,11 +272,11 @@ export default function MePage() {
                   sola página.
                 </p>
                 <div className="mb-4 rounded-lg border border-gray-200 bg-white px-3 py-2 font-mono text-sm break-all text-gray-800 dark:border-gray-600 dark:bg-gray-950 dark:text-gray-100">
-                  /user/{userProfile.id}
+                  {sellerPath(userProfile)}
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row">
                   <Button
-                    link={`/user/${userProfile.id}`}
+                    link={sellerPath(userProfile)}
                     text="Ver vitrina pública"
                     variant="primary"
                     solid
@@ -269,7 +284,7 @@ export default function MePage() {
                   />
                   <Button
                     onClick={() => {
-                      const url = `${window.location.origin}/user/${userProfile.id}`;
+                      const url = `${window.location.origin}${sellerPath(userProfile)}`;
                       void navigator.clipboard.writeText(url);
                       setMessage({
                         type: 'success',
@@ -299,6 +314,10 @@ export default function MePage() {
                     phone={phone}
                     saving={saving}
                     onSubmit={handleSubmit}
+                    username={username}
+                    instagram={instagram}
+                    setUsername={setUsername}
+                    setInstagram={setInstagram}
                     setName={setName}
                     setPhone={setPhone}
                   />
@@ -331,6 +350,9 @@ export default function MePage() {
               </div>
 
               <div className="lg:col-span-2">
+                {userProfile && (
+                  <StorefrontForm initial={userProfile} products={products} />
+                )}
                 <Card>
                   <div className="mb-6 flex items-center justify-between">
                     <h2 className="text-2xl font-semibold">Mis Prendas</h2>
@@ -368,7 +390,7 @@ export default function MePage() {
                                   {firstImage ? (
                                     <Image
                                       src={firstImage}
-                                      alt={product.name}
+                                      alt={displayTitle(product.name)}
                                       fill
                                       className="object-cover transition-transform group-hover:scale-105"
                                       sizes="(max-width: 768px) 100vw, 50vw"
@@ -381,7 +403,7 @@ export default function MePage() {
                                 </div>
                                 <div className="p-4">
                                   <h3 className="mb-2 line-clamp-2 text-lg font-semibold">
-                                    {product.name}
+                                    {displayTitle(product.name)}
                                   </h3>
                                   {product.category && (
                                     <p className="mb-2 text-sm text-gray-600">
@@ -422,7 +444,7 @@ export default function MePage() {
                                 </div>
                                 <BoostTeaserButton
                                   productId={product.id}
-                                  productName={product.name}
+                                  productName={displayTitle(product.name)}
                                   onOpen={openTeaser}
                                   className="w-full"
                                 />
