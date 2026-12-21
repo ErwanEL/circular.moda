@@ -1,3 +1,4 @@
+import { publicSeller, sellerRedirect } from './public-sellers';
 import type { Product, User } from './types';
 import { supabase, isSupabaseConfigured } from './supabase';
 import {
@@ -20,9 +21,12 @@ export function parseUserIdParam(param: string): number | null {
   return id;
 }
 
-/** Public identity and product count only (no phone/email). */
-export async function getPublicUserById(id: number): Promise<User | null> {
-  return getUserByIdFromSupabase(id);
+export function getPublicUserById(id: number) {
+  return sellerRedirect(supabase, id);
+}
+
+export function getPublicUserByUsername(username: string) {
+  return publicSeller(supabase, username);
 }
 
 /** All listings for a seller (`products.owner` = users.id). */
@@ -31,7 +35,6 @@ export async function getProductsByOwnerId(
 ): Promise<Product[]> {
   return getProductsByOwnerFromSupabase(ownerId);
 }
-
 /** Distinct seller IDs that have at least one product (sitemap / SSG). */
 export async function getOwnerIdsWithProducts(): Promise<number[]> {
   return getOwnerIdsWithProductsFromSupabase();
@@ -232,17 +235,4 @@ export async function getUsersByIdsFromSupabaseRPC(
     // Fallback to batch query approach
     return getUsersByIdsFromSupabase(userIds);
   }
-}
-
-/** Includes former usernames; callers redirect aliases to the current username. */
-export async function getPublicUserByUsername(
-  username: string
-): Promise<User | null> {
-  const { data, error } = await supabase
-    .from('seller_usernames')
-    .select('owner_id')
-    .eq('username', username)
-    .maybeSingle();
-  if (error) throw new Error('Unable to resolve seller username');
-  return data?.owner_id ? getPublicUserById(data.owner_id) : null;
 }

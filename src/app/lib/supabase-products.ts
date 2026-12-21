@@ -1,3 +1,4 @@
+import { cardFields } from './public-sellers';
 import { supabase, isSupabaseConfigured } from './supabase';
 import type { ProductFilters } from './product-filters';
 import { publicIdFromSlug } from './product-cache';
@@ -227,27 +228,14 @@ export async function getProductsByOwnerFromSupabase(
     return [];
   }
 
-  try {
-    const { data, error } = await supabase
-      .from('products')
-      .select('*')
-      .eq('owner', ownerId)
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error('[Supabase] Error fetching products by owner:', error);
-      return [];
-    }
-
-    if (!data || data.length === 0) {
-      return [];
-    }
-
-    return data.map(transformSupabaseToProduct);
-  } catch (error) {
-    console.error('[Supabase] Failed to fetch products by owner:', error);
-    return [];
-  }
+  const { data, error } = await supabase
+    .from('products')
+    .select(cardFields)
+    .eq('owner', ownerId)
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(transformSupabaseToProduct);
 }
 
 /**

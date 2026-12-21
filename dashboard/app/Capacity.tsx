@@ -48,6 +48,9 @@ export default function Capacity({ measures }: { measures: RecordData[] }) {
       <Link href={report('images')}>
         Point 03 · Images, stockage et mesures CPU <FiArrowRight />
       </Link>
+      <Link href={report('lectures')}>
+        Point 04 · Appels REST et vitrines vendeur <FiArrowRight />
+      </Link>
       <div className="line">
         <Badge>Relevé du 21 déc. 2026</Badge>
         <span>Référence historique · jauges et simulation figées</span>

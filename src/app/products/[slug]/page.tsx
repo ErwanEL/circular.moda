@@ -124,7 +124,6 @@ export default async function ProductPage({
       user={user}
       sellerProducts={sellerProducts}
       sellerFirstName={sellerFirstName}
-      sellerUserId={user?.id ?? null}
       suggestedProducts={suggestedProducts}
     />
   );
