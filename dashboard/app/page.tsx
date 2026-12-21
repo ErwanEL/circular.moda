@@ -6,6 +6,8 @@ import {
 } from '../../src/app/lib/local-admin-access';
 import { readBrevo, readConsole } from './brevo/store';
 import { readSchema } from './schema/store';
+import { history } from './capacity/files';
+import { checked } from './capacity/model';
 import Dashboard from './Dashboard';
 import { loadLibrary, renderDocument, fold, media, assetUrl } from './library';
 
@@ -52,6 +54,11 @@ export default async function Page({
     : undefined;
   return (
     <Dashboard
+      measures={
+        section === 'capacity'
+          ? (await history()).map((row) => checked(row, false))
+          : []
+      }
       consoleData={section === 'brevo' ? await readConsole() : null}
       brevo={section === 'brevo' ? await readBrevo() : null}
       schema={section === 'schema' ? await readSchema() : null}

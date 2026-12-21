@@ -769,3 +769,31 @@ small {
 .capacity p {
   margin: 6px 0 10px;
 }
+.capacity details {
+  border-top: 1px solid var(--border);
+  padding: 10px 0;
+}
+.capacity summary {
+  cursor: pointer;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.capacity details .line {
+  margin: 6px 0;
+  align-items: center;
+}
+.capacity details input,
+.capacity details select {
+  width: auto;
+  max-width: 100%;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--ui-field-radius);
+  padding: 6px;
+  margin: 4px 0;
+  cursor: auto;
+}
+.capacity details select {
+  margin-top: 10px;
+}

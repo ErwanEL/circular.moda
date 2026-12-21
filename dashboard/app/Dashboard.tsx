@@ -1,5 +1,6 @@
 'use client';
 
+import type { RecordData } from './capacity/model';
 import Capacity from './Capacity';
 import Brevo from './Brevo';
 import type { Report, ConsoleSnapshot } from './brevo/store';
@@ -252,7 +253,9 @@ export default function Dashboard({
   schema,
   brevo,
   consoleData,
+  measures,
 }: {
+  measures: RecordData[];
   consoleData: ConsoleSnapshot | null;
   brevo: Report | null;
   schema: Snapshot | null;
@@ -447,7 +450,7 @@ export default function Dashboard({
       {id === 'docs' && (
         <Documentation docs={docs} group={group} q={q} reader={reader} />
       )}
-      {id === 'capacity' && <Capacity />}
+      {id === 'capacity' && <Capacity measures={measures} />}
       {id === 'schema' && <SchemaExplorer initial={schema} />}
       {id === 'brevo' && <Brevo initial={brevo} consoleData={consoleData} />}
       {id === 'links' && <Resources />}

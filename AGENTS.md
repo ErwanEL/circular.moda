@@ -46,7 +46,7 @@ Le point de départ est reports/capacite-2026-12-21.md, avec les relevés datés
 reports/vercel-2026-12-21.md et reports/supabase-2026-12-21.md. Les jauges
 sont des instantanés et les gains sont des objectifs à vérifier.
 
-État au 21 décembre 2026 — audit terminé, aucun lot exécuté. Reprendre au lot 01
+État au 21 décembre 2026 — lot 01 en cours. Lire reports/continuite.md et reprendre les validations
 avec l’utilisateur. Priorité à la disponibilité Vercel, puis aux photos et aux
 transferts Supabase. Confirmer les compteurs de l’organisation et comparer le code
 de main au commit audité d0c0fda avant de modifier les caches. Consigner les

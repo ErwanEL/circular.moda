@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import CapacityLog from './CapacityLog';
+import type { RecordData } from './capacity/model';
 import Link from 'next/link';
 import { Card, Progress, Badge } from '@personal-hub/ui';
 import { FiArrowUpRight, FiArrowRight } from 'react-icons/fi';
@@ -32,13 +34,17 @@ const report = (key: string) =>
   '/?section=docs&doc=' +
   encodeURIComponent('reports/' + key + '-2026-12-21.md');
 
-export default function Capacity() {
+export default function Capacity({ measures }: { measures: RecordData[] }) {
   const [scale, setScale] = useState(100);
   return (
     <div className="capacity">
+      <CapacityLog initial={measures} />
+      <Link href="/?section=docs&doc=reports%2Fcontinuite.md">
+        Point 01 · Procédure de continuité et suivi <FiArrowRight />
+      </Link>
       <div className="line">
         <Badge>Relevé du 21 déc. 2026</Badge>
-        <span>Données fixes · mise à jour manuelle</span>
+        <span>Référence historique · jauges et simulation figées</span>
       </div>
       <div className="capacity-pair">
         {reports.map(([key, name, value, label, amount, percent]) => (
@@ -58,9 +64,9 @@ export default function Capacity() {
         <h2>Avant la prochaine campagne</h2>
         <p>
           Vérifier l’éligibilité à Hobby pour les ventes et limiter les imports
-          lourds. Les 94,9 % représentent le volume actuel des fichiers. La
-          moyenne facturée et les transferts de l’organisation restent à
-          confirmer.
+          lourds. Les 94,9 % représentent le volume des fichiers au jour de
+          l’audit. La moyenne facturée et les transferts de l’organisation
+          restent à confirmer.
         </p>
         <Link href={report('capacite')}>
           Ouvrir la feuille de route en 5 étapes <FiArrowRight />

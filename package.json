@@ -19,7 +19,8 @@
     "test:profile-db": "node scripts/test-seller-usernames.cjs",
     "dashboard:dev": "cd dashboard && next dev --webpack -H 127.0.0.1 -p 3001",
     "dashboard:build": "cd dashboard && next build --webpack",
-    "dashboard:test": "cd dashboard && node --experimental-strip-types --test library.test.mjs schema.test.mjs brevo.test.mjs"
+    "dashboard:test": "cd dashboard && node --experimental-strip-types --test library.test.mjs schema.test.mjs brevo.test.mjs capacity.test.mjs",
+    "capacity:check": "cd dashboard && node --experimental-strip-types collect.mjs"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
