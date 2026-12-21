@@ -48,7 +48,7 @@ sont des instantanés et les gains sont des objectifs à vérifier.
 
 État au 21 décembre 2026 — lot 01 en cours. Lire reports/continuite.md et reprendre les validations
 avec l’utilisateur. Priorité à la disponibilité Vercel, puis aux photos et aux
-transferts Supabase. Confirmer les compteurs de l’organisation et comparer le code
+transferts Supabase. Compteurs Free vérifiés dans Chrome le 21 décembre 2026. Comparer le code
 de main au commit audité d0c0fda avant de modifier les caches. Consigner les
 mesures avant et après chaque lot dans le dashboard. Garder les relevés privés
 Brevo et Supabase dans dashboard/.local, hors Git.

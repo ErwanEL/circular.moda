@@ -31,7 +31,7 @@ Si le contrôle échoue, vérifier depuis deux réseaux, puis [Vercel Status](ht
 
 ## Sauvegarde et reprise à valider
 
-**Blocage actuel** — vérifier la marge sur les deux enveloppes de transfert et le stockage moyen avant tout export. Prévoir au minimum les 948,52 Mo de médias, la base, les reprises de transfert et le trafic normal jusqu’au renouvellement. Le serveur de sauvegarde et l’accès PostgreSQL d’export restent à confirmer.
+**Contrôle du 21 décembre, 12 h 48 UTC** — [compteurs Free vérifiés](./supabase-2026-12-21.md). Le stockage moyen atteint 94,4 %. Les marges de 3,712 Go hors cache et 4,386 Go en cache permettent une première copie de 948,52 Mo au rythme observé. FileVault est actif sur le Mac. Le choix de destination et l’accès PostgreSQL restent à valider. Les dix compteurs Vercel ont également été relevés à 12 h 49 UTC et consignés dans le journal privé.
 
 - Sur un volume chiffré distinct du dépôt, exporter les rôles, le schéma et les données avec la CLI Supabase. Conserver séparément les objets, leurs chemins, leurs types et le manifeste de tailles et empreintes SHA-256. Les [sauvegardes PostgreSQL](https://supabase.com/docs/guides/platform/backups) ne comprennent pas le contenu des médias.
 - Restaurer dans une instance de test isolée, sans envoi Brevo, WhatsApp, Instagram ni tâches planifiées. Vérifier les nombres de lignes, les relations, les règles d’accès anonyme et vendeur, puis ouvrir dix fiches et comparer les empreintes de leurs médias.

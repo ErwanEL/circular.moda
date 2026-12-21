@@ -65,8 +65,9 @@ export default function Capacity({ measures }: { measures: RecordData[] }) {
         <p>
           Vérifier l’éligibilité à Hobby pour les ventes et limiter les imports
           lourds. Les 94,9 % représentent le volume des fichiers au jour de
-          l’audit. La moyenne facturée et les transferts de l’organisation
-          restent à confirmer.
+          l’audit. Sur le cycle du 27 novembre au 27 décembre 2026, Supabase
+          indique 94,4 % de stockage moyen, 25,8 % de sorties hors cache et 12,3
+          % de sorties en cache au 21 décembre.
         </p>
         <Link href={report('capacite')}>
           Ouvrir la feuille de route en 5 étapes <FiArrowRight />
