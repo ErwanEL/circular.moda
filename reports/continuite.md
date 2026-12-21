@@ -29,9 +29,17 @@ Publier uniquement le répertoire `operations/secours` chez un hébergeur indép
 
 Si le contrôle échoue, vérifier depuis deux réseaux, puis [Vercel Status](https://www.vercel-status.com/) et [Supabase Status](https://status.supabase.com/). Confirmer l’incident avant de mettre à jour le texte du secours en espagnol avec heure UTC et prochain point. Suspendre les écritures incertaines. Conserver la configuration DNS antérieure. Rouvrir après deux contrôles réussis et vérification manuelle du catalogue. Revenir à la page neutre et consigner la durée de l’incident.
 
-## Sauvegarde et reprise à valider
+## Copie locale des images vérifiée
 
-**Contrôle du 21 décembre, 12 h 48 UTC** — [compteurs Free vérifiés](./supabase-2026-12-21.md). Le stockage moyen atteint 94,4 %. Les marges de 3,712 Go hors cache et 4,386 Go en cache permettent une première copie de 948,52 Mo au rythme observé. FileVault est actif sur le Mac. Le choix de destination et l’accès PostgreSQL restent à valider. Les dix compteurs Vercel ont également été relevés à 12 h 49 UTC et consignés dans le journal privé.
+Le 21 décembre 2026 à 13 h 10 UTC, les 2 337 images du bucket Storage ont été copiées dans `.local-backups/supabase-2026-12-21/storage/` à la racine du projet sur le Mac. Les 2 218 JPEG, 114 PNG et 5 WebP totalisent 948 515 465 octets. Les chemins sont conservés. Aucun original distant modifié.
+
+Les deux inventaires distants concordent. Taille et empreinte contrôlées pour chaque objet, relecture locale par SHA-256 et décodage de dix images. Le fichier `manifest.json` est à côté du dossier `storage/`. Pour répéter le contrôle sans téléchargement sur ce Mac, lancer `node .local-backups/verify.mjs` depuis la racine.
+
+Le dossier entier est exclu de Git. Il ne sera pas récupéré lors d’un clonage et peut être perdu avec le disque ou lors d’un nettoyage des fichiers ignorés. Conserver cette copie avant toute optimisation des médias.
+
+## Base et restauration à valider
+
+**Contrôle du 21 décembre, 12 h 48 UTC** — [compteurs Free vérifiés](./supabase-2026-12-21.md). Le stockage moyen atteint 94,4 %. Les marges de 3,712 Go hors cache et 4,386 Go en cache permettent une première copie de 948,52 Mo au rythme observé. FileVault est actif sur le Mac. La destination de la sauvegarde de base et l’accès PostgreSQL restent à valider. Les dix compteurs Vercel ont également été relevés à 12 h 49 UTC et consignés dans le journal privé.
 
 - Sur un volume chiffré distinct du dépôt, exporter les rôles, le schéma et les données avec la CLI Supabase. Conserver séparément les objets, leurs chemins, leurs types et le manifeste de tailles et empreintes SHA-256. Les [sauvegardes PostgreSQL](https://supabase.com/docs/guides/platform/backups) ne comprennent pas le contenu des médias.
 - Restaurer dans une instance de test isolée, sans envoi Brevo, WhatsApp, Instagram ni tâches planifiées. Vérifier les nombres de lignes, les relations, les règles d’accès anonyme et vendeur, puis ouvrir dix fiches et comparer les empreintes de leurs médias.
