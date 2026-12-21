@@ -75,9 +75,7 @@ export function getUploadedImageMetadata(file: File): {
     return null;
   }
 
-  const extension = hasKnownImageExtension
-    ? extensionFromName
-    : (extensionFromMime ?? 'img');
+  const extension = extensionFromMime ?? extensionFromName ?? 'img';
 
   return {
     extension,
@@ -119,6 +117,19 @@ export function validateUploadedProductImage(file: File): {
 export function validateUploadedProductImages(files: File[]): {
   error?: string;
 } {
+  // Validate the complete batch before any Storage writes.
+  if (files.length > 5)
+    return { error: 'Podés subir hasta 5 fotos por prenda.' };
+  for (const file of files) {
+    if (
+      typeof file?.name !== 'string' ||
+      !Number.isFinite(file.size) ||
+      file.size <= 0
+    )
+      return { error: PRODUCT_IMAGE_FORMATS_MESSAGE };
+    const { error } = validateUploadedProductImage(file);
+    if (error) return { error };
+  }
   const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
   if (totalBytes > MAX_UPLOADED_PRODUCT_IMAGES_TOTAL_BYTES) {
     return {

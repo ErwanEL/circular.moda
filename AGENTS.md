@@ -52,6 +52,9 @@ Conserver le délai d’une heure par défaut. Avant tout pilote à six heures,
 vérifier les invalidations des mises à jour externes. Comparer les unités ISR
 par millier de requêtes CDN sur deux semaines après mise en ligne.
 
+Le lot 03 est testé en local. Voir reports/images-2026-12-21.md.
+Les 196 WebP sont hors Git. Aucun remplacement sur Supabase sans validation.
+
 Les compteurs Free ont été vérifiés dans Chrome le 21 décembre 2026.
 Garder les relevés privés dans dashboard/.local et les images de sauvegarde
 dans .local-backups, hors Git. Ne pas effacer ces dossiers lors d’un nettoyage.

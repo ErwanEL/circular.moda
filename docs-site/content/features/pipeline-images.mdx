@@ -204,19 +204,20 @@ La preparation client utilise uniquement les APIs natives du navigateur :
 1. `createImageBitmap(file)` quand disponible, sinon chargement via un element
    `Image` et une URL `blob:`.
 2. Dessin de l'image dans un `canvas`.
-3. Export avec `canvas.toBlob(..., 'image/jpeg', quality)`.
-4. Creation d'un nouveau `File` `.jpg` plus leger pour l'upload.
+3. Export WebP via `canvas.toBlob`. Si le navigateur ne le permet pas,
+   utiliser JPEG pour une source JPEG ou conserver la transparence en PNG.
+4. Conserver les petits JPEG, WebP ou AVIF de 1 600 px et 500 ko maximum.
 
-Les essais actuels sont :
+Essais successifs (grand côté et qualité) :
 
 ```text
-1600 px, qualite 0.82
-1400 px, qualite 0.78
-1200 px, qualite 0.74
-1000 px, qualite 0.70
+1600 px, 0.86
+1440 px, 0.82
+1280 px, 0.80
+1120 px, 0.78
 ```
 
-L'objectif est d'approcher `TARGET_IMAGE_BYTES = 650_000` par image. Le gain
+L'objectif est d'approcher `TARGET_IMAGE_BYTES = 500_000` par image. Le gain
 depend beaucoup de la photo d'origine : une photo mobile lourde peut perdre une
 grande partie de son poids, tandis qu'une image deja optimisee peut rester
 proche de son poids initial. Si la compression echoue, le fichier original est
@@ -241,11 +242,11 @@ La limite actuelle est `MAX_PRODUCT_IMAGE_COUNT = 5`.
 
 Pourquoi 5 et pas 10 pour l'instant :
 
-- l'objectif par image est environ 650 KB ;
-- 5 images donnent environ 3.25 MB avant les champs texte et l'overhead
+- l'objectif par image est environ 500 ko ;
+- 5 images donnent environ 2,5 Mo avant les champs texte et l'overhead
   multipart ;
 - le garde-fou client bloque a 3.8 MB ;
-- 10 images optimises pourraient deja representer environ 6.5 MB avant
+- 10 images optimises pourraient deja representer environ 5 Mo avant
   overhead, donc depasser la limite Vercel de 4.5 MB dans le flux actuel.
 
 Comportement UI :
@@ -333,49 +334,15 @@ Il faudra toutefois definir la securite avant implementation :
 </details>
 
 <details>
-<summary><strong>A faire : optimisation serveur des images</strong></summary>
+<summary><strong>Contrôles serveur et photos historiques</strong></summary>
 
-La compression client reduit deja les uploads, mais elle ne doit pas etre la
-seule barriere. Pour un site d'annonces mode avec une exigence visuelle proche
-e-commerce, l'evolution recommandee est de rendre l'optimisation serveur
-obligatoire avant stockage definitif.
+Avant écriture, le serveur vérifie le lot complet de cinq fichiers maximum,
+le format déclaré, le poids individuel (900 000 octets maximum) et le cumul
+(3 800 000 octets maximum). Le navigateur prend en charge la compression.
 
-Pipeline cible :
-
-```text
-fichier recu -> sharp cote serveur -> WebP optimise -> Supabase Storage
-```
-
-Parametres de depart proposes :
-
-- dimension max cote long : `1600 px` ;
-- format stocke : WebP ;
-- qualite : `78` a `82` ;
-- suppression des metadata EXIF inutiles ;
-- poids cible par photo : `250 KB` a `500 KB` ;
-- limite dure par photo : `700 KB`.
-
-Cette approche garde une qualite correcte pour inspecter les prendas, tout en
-limitant le risque de remplir a nouveau le quota storage. Le site n'a pas
-besoin de stocker plusieurs tailles par image pour l'instant : `/api/image`
-continue de produire les tailles d'affichage et les WebP de sortie pour le
-catalogue, les details et les thumbnails.
-
-Backfill possible :
-
-1. auditer les plus grosses images encore referencees par `products.images` ;
-2. tester la conversion WebP sur un petit lot ;
-3. comparer visuellement catalogue + detail ;
-4. remplacer les fichiers en storage ou ecrire de nouvelles URLs WebP ;
-5. mettre a jour `products.images` de facon transactionnelle ou par lots
-   surveilles ;
-6. purger les anciennes sources seulement apres verification.
-
-Ordre recommande :
-
-1. garder les protections upload/nettoyage actuelles ;
-2. ajouter l'optimisation serveur pour toutes les nouvelles images ;
-3. seulement ensuite lancer un backfill des anciennes images referencees.
+Pour les photos historiques, `scripts/prepare-product-webp.mjs` travaille
+hors ligne sur la sauvegarde. Vérifier le manifeste et le rendu avant tout
+remplacement autorisé. Voir `reports/images-2026-12-21.md`.
 
 </details>
 
@@ -392,7 +359,7 @@ Elle peut recevoir :
 
 Elle utilise `sharp` pour resize, auto-orienter certains cas EXIF et convertir
 en WebP quand `w` ou `h` est present. Le resultat est cache avec un cache
-memoire par instance et `unstable_cache`.
+mémoire par instance et le CDN. La première miniature réutilise la vue principale de la première photo.
 
 </details>
 
