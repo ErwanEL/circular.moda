@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import CapacityLog from './CapacityLog';
-import type { RecordData } from './capacity/model';
+import { traffic, weekly, level, type RecordData } from './capacity/model';
 import Link from 'next/link';
 import { Card, Progress, Badge } from '@personal-hub/ui';
 import { FiArrowUpRight, FiArrowRight } from 'react-icons/fi';
@@ -23,11 +23,6 @@ const reports = [
     94.8515,
   ],
 ] as const;
-const usage = [
-  ['Écritures ISR', 61.8975],
-  ['CPU actif', 40.9669],
-  ['Transfert origine', 36.4979],
-] as const;
 const format = (n: number) =>
   n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
 const report = (key: string) =>
@@ -35,6 +30,8 @@ const report = (key: string) =>
   encodeURIComponent('reports/' + key + '-2026-12-21.md');
 
 export default function Capacity({ measures }: { measures: RecordData[] }) {
+  const data = traffic(measures);
+  const comparison = weekly(measures, new Date().toISOString().slice(0, 10));
   const [scale, setScale] = useState(100);
   return (
     <div className="capacity">
@@ -51,9 +48,12 @@ export default function Capacity({ measures }: { measures: RecordData[] }) {
       <Link href={report('lectures')}>
         Point 04 · Appels REST et vitrines vendeur <FiArrowRight />
       </Link>
+      <Link href={report('trafic')}>
+        Point 05 · Trafic soutenable et essais locaux <FiArrowRight />
+      </Link>
       <div className="line">
         <Badge>Relevé du 21 déc. 2026</Badge>
-        <span>Référence historique · jauges et simulation figées</span>
+        <span>Référence historique · jauges figées</span>
       </div>
       <div className="capacity-pair">
         {reports.map(([key, name, value, label, amount, percent]) => (
@@ -83,12 +83,37 @@ export default function Capacity({ measures }: { measures: RecordData[] }) {
         </Link>
       </Card>
       <Card>
-        <h2>Simulation Vercel sur 30 jours</h2>
+        <h2>Budget de trafic à 70 %</h2>
+        <p>
+          Vercel sur 30 jours au {data.at.slice(0, 10)} · Supabase extrapolé sur
+          le cycle se terminant le {data.cycle ?? '—'}
+        </p>
+        {data.budget !== null && (
+          <p>
+            <strong>{format(data.budget)} requêtes CDN</strong> · limite estimée
+            selon {data.peak.name}. Les visites ne sont pas mesurées.
+          </p>
+        )}
+        {data.metrics.some((m) => m.pct === null) && (
+          <p className="over">
+            Projection partielle · certaines mesures sont absentes.
+          </p>
+        )}
+        <p className={(data.storage ?? 0) >= 700 ? 'over' : ''}>
+          Stockage indépendant du trafic ·{' '}
+          {data.photos == null
+            ? 'relevé manquant'
+            : format(data.photos) +
+              ' photos supplémentaires de 500 ko avant 700 Mo'}
+        </p>
         <label className="line" htmlFor="load-factor">
           Charge relative{' '}
           <b>
-            × {format(scale / 100)} · ≈ {format((80789 * scale) / 100000)} k
-            requêtes CDN
+            × {(scale / 100).toLocaleString('fr-FR')}{' '}
+            {data.cdn != null &&
+              '· ≈ ' +
+                format(Math.round((data.cdn * scale) / 100)) +
+                ' requêtes CDN'}
           </b>
         </label>
         <input
@@ -96,24 +121,20 @@ export default function Capacity({ measures }: { measures: RecordData[] }) {
           type="range"
           min="50"
           max="300"
-          step="10"
+          step="5"
           value={scale}
           onChange={(e) => setScale(Number(e.target.value))}
         />
         <div aria-live="polite">
-          {usage.map(([name, base]) => {
+          {data.metrics.map(({ name, pct: base }) => {
+            if (base == null) return <p key={name}>{name} · indisponible</p>;
             const pct = (base * scale) / 100;
             return (
               <div className="capacity-row" key={name}>
                 <div className="line">
                   <span>{name}</span>
-                  <b className={pct >= 100 ? 'over' : ''}>
-                    {pct >= 100
-                      ? 'Quota atteint · '
-                      : pct >= 70
-                        ? 'Vigilance · '
-                        : ''}
-                    {format(pct)} %
+                  <b className={pct >= 85 ? 'over' : ''}>
+                    {level(pct)} · {format(pct)} %
                   </b>
                 </div>
                 <Progress label={name} value={Math.min(100, pct)} />
@@ -125,6 +146,36 @@ export default function Capacity({ measures }: { measures: RecordData[] }) {
           Seuil interne de vigilance à 70 %. La simulation suppose un coût
           constant par requête. Les robots, les modifications du catalogue et le
           cache peuvent changer le résultat.
+        </p>
+      </Card>
+      <Card>
+        <h2>Deux semaines comparables</h2>
+        <p>
+          {comparison.days} / 14 relevés quotidiens Vercel · coût par millier de
+          requêtes CDN, semaine précédente puis sept derniers jours UTC
+          complets.
+        </p>
+        {comparison.rates.map(({ name, unit, current, previous }) => (
+          <div className="line" key={name}>
+            <span>
+              {name} ({unit})
+            </span>
+            <b>
+              {previous == null
+                ? '—'
+                : previous.toLocaleString('fr-FR', {
+                    maximumFractionDigits: 4,
+                  })}{' '}
+              →{' '}
+              {current == null
+                ? '—'
+                : current.toLocaleString('fr-FR', { maximumFractionDigits: 4 })}
+            </b>
+          </div>
+        ))}
+        <p>
+          Une valeur manque si un jour est absent ou si le trafic est nul.
+          Utiliser les relevés « hier UTC » du journal.
         </p>
       </Card>
       <Card>

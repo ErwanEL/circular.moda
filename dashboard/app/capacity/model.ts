@@ -142,3 +142,89 @@ export function forecast(row: RecordData) {
     ];
   });
 }
+
+// Project traffic-dependent resources independently of file and deployment volumes.
+export function traffic(rows: RecordData[]) {
+  const latest = (kind: Kind) => rows.find((row) => row.kind === kind);
+  const v = latest('vercel') ?? baseline;
+  const billing = latest('billing');
+  const storage = latest('project')?.values[0];
+  const metrics: { name: string; pct: number | null }[] = [
+    0, 1, 2, 3, 5, 6, 7, 8,
+  ].map((i) => {
+    const value = v.values[i];
+    return {
+      name: groups.vercel[i].name,
+      pct: value == null ? null : (100 * value) / groups.vercel[i].max,
+    };
+  });
+  const day = 86400000;
+  for (const i of [0, 1]) {
+    const value = billing?.values[i];
+    const elapsed = billing?.start
+      ? (Date.parse(billing.at) - Date.parse(billing.start)) / day
+      : 0;
+    const duration =
+      billing?.start && billing.end
+        ? 1 + (Date.parse(billing.end) - Date.parse(billing.start)) / day
+        : 0;
+    metrics.push({
+      name: 'Supabase · ' + groups.billing[i].name,
+      pct:
+        value != null && elapsed >= 1 && elapsed <= duration
+          ? (100 * value * duration) / elapsed / groups.billing[i].max
+          : null,
+    });
+  }
+  const peak = metrics.reduce((a, b) => ((b.pct ?? 0) > (a.pct ?? 0) ? b : a));
+  const factor = peak.pct ? 70 / peak.pct : null;
+  const cdn = v.values[5];
+  return {
+    metrics,
+    peak,
+    factor,
+    cdn,
+    storage,
+    at: v.at,
+    cycle: billing?.end,
+    budget: factor && cdn ? Math.floor(cdn * factor) : null,
+    photos:
+      storage == null ? null : Math.max(0, Math.floor((700 - storage) / 0.5)),
+  };
+}
+
+// Each record describes the previous UTC day. Use the latest reading for each day.
+export function weekly(rows: RecordData[], today: string) {
+  const days = new Map<string, RecordData>();
+  for (const row of rows)
+    if (row.kind === 'daily' && !days.has(row.at.slice(0, 10)))
+      days.set(row.at.slice(0, 10), row);
+  const window = Array.from({ length: 14 }, (_, i) =>
+    days.get(
+      new Date(Date.parse(today) - i * 86400000).toISOString().slice(0, 10)
+    )
+  );
+  const sum = (i: number, start: number) => {
+    let total = 0;
+    for (const day of window.slice(start, start + 7)) {
+      const value = day?.values[i];
+      if (value == null) return null;
+      total += value;
+    }
+    return total;
+  };
+  const rates = [0, 1, 2].map((i) => {
+    const rate = (start: number) => {
+      const amount = sum(i, start),
+        requests = sum(5, start);
+      return amount == null || !requests ? null : (amount * 1000) / requests;
+    };
+    return {
+      name: groups.vercel[i].name,
+      unit: groups.vercel[i].unit,
+      current: rate(0),
+      previous: rate(7),
+    };
+  });
+  return { days: window.filter(Boolean).length, rates };
+}

@@ -58,6 +58,10 @@ Les 196 WebP sont hors Git. Aucun remplacement sur Supabase sans validation.
 Le lot 04 est testé localement, sans migration SQL. Voir reports/lectures-2026-12-21.md.
 Le gain global et les 404 restent à mesurer après déploiement.
 
+Le lot 05 est documenté dans reports/trafic-2026-12-21.md. Essai local arrêté
+à ×2 sur le P95 robot. Comparaison de deux semaines en attente des relevés.
+Ne jamais diriger le test de charge vers la production.
+
 Les compteurs Free ont été vérifiés dans Chrome le 21 décembre 2026.
 Garder les relevés privés dans dashboard/.local et les images de sauvegarde
 dans .local-backups, hors Git. Ne pas effacer ces dossiers lors d’un nettoyage.
