@@ -6,7 +6,8 @@ import {
   usernameError,
   normalizeInstagram,
 } from '@/app/lib/profile-identity';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { getSellerTag } from '@/app/lib/product-cache';
 import { NextResponse } from 'next/server';
 
 export async function GET() {
@@ -191,6 +192,7 @@ export async function PUT(request: Request) {
       resultUser = data;
     }
 
+    revalidateTag(getSellerTag(resultUser.id), { expire: 0 });
     revalidatePath(`/user/${resultUser.id}`);
     revalidatePath(`/@${resultUser.username}`);
     if (existingUser?.username) revalidatePath(`/@${existingUser.username}`);

@@ -1,21 +1,25 @@
 // src/app/products/[slug]/page.tsx
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
-import { getAllProducts, getProductBySlug } from '../../lib/products';
-import { getSellerOtherProducts, getSuggestedProducts } from '../../lib/helpers';
-import { getUsersByIdsFromSupabase } from '../../lib/users';
+import { getProductIndex, getProductBySlug } from '../../lib/products';
+import {
+  getSellerOtherProducts,
+  getSuggestedProducts,
+} from '../../lib/helpers';
+import { getSellerShelf, getRecommendations } from '../../lib/product-shelves';
+import { detailSeconds } from '../../lib/product-cache';
 import ProductDetail from '../../ui/product-detail';
 
 /** Fallback ISR if the webhook misses an update. */
-// Keep this literal in sync with PRODUCTS_ISR_SECONDS (Next.js static analysis).
-export const revalidate = 3600;
+// Static ceiling. All data dependencies default to 3600 except explicit pilot IDs.
+export const revalidate = 21600;
 
 /** Allow new slugs to render on-demand after publication. */
 export const dynamicParams = true;
 
 /** Pre-render known slugs; new ones are generated on first request. */
 export async function generateStaticParams() {
-  const products = await getAllProducts();
+  const products = await getProductIndex();
   return products.map((p: { slug: string }) => ({ slug: p.slug }));
 }
 
@@ -55,6 +59,7 @@ export async function generateMetadata({
 
   return {
     title,
+    alternates: { canonical: `https://circular.moda/products/${product.slug}` },
     description,
     openGraph: {
       title,
@@ -92,61 +97,25 @@ export default async function ProductPage({
   const product = await getProductBySlug(slug);
   if (!product) notFound(); // built-in 404
 
-  // Fetch user data from Supabase only.
-  // Make this non-blocking: if user fetch fails, page still renders without user info.
-  let user = null;
-
-  // Safely extract and validate User ID
-  const rawUserIds = product['User ID'];
-  if (rawUserIds) {
-    // Handle various formats: array, string, or empty/null values
-    let userIds: (string | number)[] = [];
-
-    if (Array.isArray(rawUserIds)) {
-      userIds = rawUserIds.filter(
-        (id) =>
-          id !== null &&
-          id !== undefined &&
-          String(id).trim() !== '' &&
-          String(id) !== 'null' &&
-          String(id) !== 'undefined'
-      );
-    } else if (
-      typeof rawUserIds === 'string' ||
-      typeof rawUserIds === 'number'
-    ) {
-      const idStr = String(rawUserIds).trim();
-      if (idStr && idStr !== 'null' && idStr !== 'undefined') {
-        userIds = [rawUserIds];
-      }
-    }
-
-    // Only attempt fetch if we have valid user IDs
-    if (userIds.length > 0) {
-      try {
-        const users = await getUsersByIdsFromSupabase(userIds);
-        user = users.length > 0 ? users[0] : null;
-      } catch (error) {
-        // Don't block page rendering if user fetch fails
-        // Silently continue - user info is optional
-        user = null;
-      }
-    }
-  }
-
-  const allProducts = await getAllProducts();
-
+  const raw = product['User ID'];
+  const owner = Array.isArray(raw) ? raw[0] : raw;
+  const ttl = detailSeconds(slug, process.env.PRODUCT_ISR_PILOT_IDS);
+  const [seller, recommendations] = await Promise.all([
+    owner && /^[1-9]\d*$/.test(owner) ? getSellerShelf(owner, ttl) : null,
+    getRecommendations(product.id, ttl),
+  ]);
+  const user = seller?.user;
   const sellerFirstName = user?.name
     ? user.name.split(' ')[0]?.trim() || user.name
     : null;
 
   const sellerProducts =
     user?.id && product.id
-      ? getSellerOtherProducts(allProducts, user.id, product.id, 6)
+      ? getSellerOtherProducts(seller?.items ?? [], user.id, product.id, 6)
       : [];
 
   const suggestedProducts = product.id
-    ? getSuggestedProducts(allProducts, product.id, 6)
+    ? getSuggestedProducts(recommendations, product.id, 6)
     : [];
 
   return (

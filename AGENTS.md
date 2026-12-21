@@ -46,9 +46,12 @@ Le point de départ est reports/capacite-2026-12-21.md, avec les relevés datés
 reports/vercel-2026-12-21.md et reports/supabase-2026-12-21.md. Les jauges
 sont des instantanés et les gains sont des objectifs à vérifier.
 
-État au 21 décembre 2026 — lot 01 en cours. Lire reports/continuite.md et reprendre les validations
-avec l’utilisateur. Priorité à la disponibilité Vercel, puis aux photos et aux
-transferts Supabase. Compteurs Free vérifiés dans Chrome le 21 décembre 2026. Comparer le code
-de main au commit audité d0c0fda avant de modifier les caches. Consigner les
-mesures avant et après chaque lot dans le dashboard. Garder les relevés privés
-Brevo et Supabase dans dashboard/.local, hors Git.
+État au 21 décembre 2026 — le lot 01 reste partiel. Lire reports/continuite.md.
+Le lot 02 a été testé localement sans déploiement. Voir reports/isr-2026-12-21.md.
+Conserver le délai d’une heure par défaut. Avant tout pilote à six heures,
+vérifier les invalidations des mises à jour externes. Comparer les unités ISR
+par millier de requêtes CDN sur deux semaines après mise en ligne.
+
+Les compteurs Free ont été vérifiés dans Chrome le 21 décembre 2026.
+Garder les relevés privés dans dashboard/.local et les images de sauvegarde
+dans .local-backups, hors Git. Ne pas effacer ces dossiers lors d’un nettoyage.

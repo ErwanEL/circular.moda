@@ -2,7 +2,8 @@ import { createClient } from '@/app/lib/supabase/server';
 import { supabase as admin } from '@/app/lib/supabase';
 import { parseStorefront } from '@/app/lib/storefront';
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { getSellerTag } from '@/app/lib/product-cache';
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 
@@ -102,6 +103,7 @@ export async function PUT(request: Request) {
     if (error) throw error;
     // The saved image is now referenced; never remove it on a later failure.
     uploaded = null;
+    revalidateTag(getSellerTag(profile.id), { expire: 0 });
     revalidatePath(`/@${profile.username}`);
     revalidatePath(`/user/${profile.id}`);
     return NextResponse.json({ storefront: data });

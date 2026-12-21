@@ -24,7 +24,7 @@ revalide.
 
 - **Supabase Postgres** stocke le flag `products.featured`.
 - **Next.js App Router** affiche le bloc `Destacados`.
-- **Next.js cache / ISR** garde la liste pendant environ 5 minutes.
+- **Next.js cache / ISR** garde la liste pendant une heure par défaut.
 - **Scripts Node** aident a selectionner et appliquer les batches.
 - **Sharp** sert a generer les contact sheets.
 
@@ -81,14 +81,14 @@ final correspond exactement au batch attendu.
 
 `getFeaturedProductsList` utilise `unstable_cache` avec :
 
-- cle `['products', 'featured']` ;
-- tag global `products` ;
-- `PRODUCTS_ISR_SECONDS = 300`.
+- cle `['products', 'featured-v2']` ;
+- tag `products-featured` ;
+- `PRODUCTS_ISR_SECONDS = 3600`.
 
 Si la modification est faite par les routes applicatives, la revalidation est
 declenchee automatiquement. Si la modification est faite par script direct
 Supabase, il faut prevoir une revalidation manuelle ou accepter le fallback ISR
-de 5 minutes.
+d’une heure.
 
 Endpoint disponible :
 

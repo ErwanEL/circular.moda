@@ -2,15 +2,15 @@ import Hero from './ui/hero';
 import Cta from './ui/cta';
 import Features from './ui/features';
 import VenderFacil from './ui/vender-facil';
-import { getAllProducts } from './lib/products';
+import { getFeaturedProductsList } from './lib/products';
 import ResponsiveCards from './ui/ResponsiveCards';
 import SocialShare from './ui/social-share';
 import LeadMagnet from './ui/lead-magnet';
-import { signupUrl } from './lib/helpers';
+import { getFeaturedProducts, signupUrl } from './lib/helpers';
 import InstagramFollowBanner from './ui/instagram-follow-banner';
 
 export default async function Home() {
-  const products = await getAllProducts();
+  const products = getFeaturedProducts(await getFeaturedProductsList(), 8);
 
   return (
     <main>

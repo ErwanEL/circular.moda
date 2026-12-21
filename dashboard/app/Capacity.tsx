@@ -42,6 +42,9 @@ export default function Capacity({ measures }: { measures: RecordData[] }) {
       <Link href="/?section=docs&doc=reports%2Fcontinuite.md">
         Point 01 · Procédure de continuité et suivi <FiArrowRight />
       </Link>
+      <Link href={report('isr')}>
+        Point 02 · Tests ISR et mesures avant / après <FiArrowRight />
+      </Link>
       <div className="line">
         <Badge>Relevé du 21 déc. 2026</Badge>
         <span>Référence historique · jauges et simulation figées</span>

@@ -26,10 +26,7 @@ Chaque produit a sa page detail `/products/[slug]`. Cette page affiche les
 images, les informations produit, le vendeur, le bouton WhatsApp, les autres
 prendas du meme vendeur et des produits suggeres.
 
-Le catalogue utilise ISR et le cache Next.js. En pratique, les pages sont
-rafraichies automatiquement toutes les 5 minutes au maximum, et les mutations de
-produits declenchent aussi une revalidation ciblee pour que les changements
-arrivent plus vite.
+Les lectures du catalogue sont mises en cache pendant une heure par défaut. Une mutation depuis le site déclenche une expiration ciblée. Consulter les [règles ISR](./revalidation-cache-isr.mdx) pour les modifications directes dans Supabase.
 
 ## Version detaillee
 
@@ -103,44 +100,9 @@ La recherche `q` cherche dans `name`, `sku` et `description` cote Supabase.
 <details>
 <summary><strong>ISR, cache et revalidation</strong></summary>
 
-La partie catalogue a deux niveaux de cache a comprendre.
+Le catalogue dépend des filtres de la requête. Les données paginées expirent avec le tag `products`. Les fiches utilisent des étiquettes par UUID et vendeur. Leur délai de secours est d’une heure, sauf pour les UUID du pilote de six heures. Une ancienne URL avec le même UUID conserve l’accès au produit renommé.
 
-Premier niveau : les routes page.
-
-- `/products` declare `export const revalidate = 300`.
-- `/products/[slug]` declare aussi `export const revalidate = 300`.
-- `/products/[slug]` garde `dynamicParams = true`, donc un nouveau slug peut
-  etre genere a la premiere requete meme s'il n'etait pas connu au build.
-
-Deuxieme niveau : les lectures data.
-
-Les helpers dans `src/app/lib/products.ts` utilisent `unstable_cache` avec :
-
-- `PRODUCTS_ISR_SECONDS = 300`
-- tag global `products`
-- tag detail `product:{slug}` pour une page produit precise
-
-Cela signifie qu'une lecture produit peut etre servie depuis le cache pendant
-environ 5 minutes, sauf si une revalidation ciblee invalide le tag avant.
-
-Les mutations produit appelees par le site declenchent directement
-`revalidateProductContent` :
-
-- creation admin ;
-- creation vendeur ;
-- edition vendeur ;
-- suppression vendeur.
-
-Cette fonction appelle `revalidateTag` et `revalidatePath` sur :
-
-- `/products`
-- `/products/{slug}`
-- tag `products`
-- tag `product:{slug}`
-
-Il existe aussi `POST /api/revalidate`, protege par `REVALIDATE_SECRET`, pour
-permettre a une source externe comme Supabase trigger ou Edge Function de
-forcer la revalidation apres une modification faite hors application.
+Les créations, modifications et suppressions depuis le site appellent `revalidateProductContent`. Pour une intervention externe, utiliser [la procédure de revalidation](./revalidation-cache-isr.mdx).
 
 Point important : `GET /api/products` renvoie une reponse HTTP `no-store` pour
 l'infinite scroll, mais les donnees lues par cette route passent quand meme par

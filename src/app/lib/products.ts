@@ -1,4 +1,6 @@
+import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
+import { buildProductSlug } from './product-slug';
 import type { Product } from './types';
 import {
   type ProductFilterOptions,
@@ -8,6 +10,10 @@ import {
 } from './product-filters';
 import {
   getProductTag,
+  ALL_DETAILS_TAG,
+  FEATURED_TAG,
+  detailSeconds,
+  publicIdFromSlug,
   PRODUCTS_ISR_SECONDS,
   PRODUCTS_TAG,
 } from './product-cache';
@@ -20,6 +26,29 @@ import {
   getProductBySlugFromSupabase,
 } from './supabase-products';
 
+// The sitemap and build only need public paths, never descriptions or photos.
+export const getProductIndex = unstable_cache(
+  async () => {
+    const entries: { slug: string; owner: number | null }[] = [];
+    const size = 500;
+    for (let start = 0; ; start += size) {
+      const { data, error } = await supabase
+        .from('products')
+        .select('id,public_id,name,sku,owner')
+        .order('id', { ascending: false })
+        .range(start, start + size - 1);
+      if (error) throw error;
+      for (const row of data ?? []) {
+        const slug = buildProductSlug(row);
+        if (slug) entries.push({ slug, owner: row.owner });
+      }
+      if (!data || data.length < size) return entries;
+    }
+  },
+  ['product-paths'],
+  { revalidate: PRODUCTS_ISR_SECONDS, tags: [PRODUCTS_TAG] }
+);
+
 export async function getAllProducts(): Promise<Product[]> {
   return unstable_cache(
     async () => getAllProductsFromSupabase(),
@@ -31,14 +60,14 @@ export async function getAllProducts(): Promise<Product[]> {
   )();
 }
 
-/** Products flagged featured = true (curated). Cached, refreshes with PRODUCTS_TAG. */
+/** Products flagged featured = true (curated). Shared by the homepage and listing. */
 export async function getFeaturedProductsList(): Promise<Product[]> {
   return unstable_cache(
     async () => getFeaturedProductsFromSupabase(),
-    ['products', 'featured'],
+    ['products', 'featured-v2'],
     {
       revalidate: PRODUCTS_ISR_SECONDS,
-      tags: [PRODUCTS_TAG],
+      tags: [FEATURED_TAG],
     }
   )();
 }
@@ -86,10 +115,7 @@ async function getLookupValues(
       .select(column)
       .order(column, { ascending: true });
 
-    if (error) {
-      console.error(`[Supabase] Error fetching ${table}:`, error);
-      return [];
-    }
+    if (error) throw error;
 
     return normalizeLookupValues(
       (data ?? [])
@@ -98,7 +124,7 @@ async function getLookupValues(
     );
   } catch (error) {
     console.error(`[Supabase] Failed to fetch ${table}:`, error);
-    return [];
+    throw new Error('No se pudieron cargar los filtros. Intentá nuevamente.');
   }
 }
 
@@ -184,26 +210,19 @@ export async function getProductsPage(
   )();
 }
 
-export async function getProductBySlug(slug: string): Promise<Product | null> {
-  const normalizedSlug = slug.trim();
-  if (normalizedSlug === '') {
-    return null;
-  }
-
-  try {
-    return await unstable_cache(
-      async () => getProductBySlugFromSupabase(normalizedSlug),
-      ['products', 'slug', normalizedSlug],
-      {
-        revalidate: PRODUCTS_ISR_SECONDS,
-        tags: [PRODUCTS_TAG, getProductTag(normalizedSlug)],
-      }
+// Metadata and page share the same lookup, including on a cold miss.
+export const getProductBySlug = cache(
+  async (slug: string): Promise<Product | null> => {
+    const key = publicIdFromSlug(slug) ?? slug.trim();
+    if (!key) return null;
+    const ttl = detailSeconds(key, process.env.PRODUCT_ISR_PILOT_IDS);
+    return unstable_cache(
+      async () => getProductBySlugFromSupabase(key),
+      ['product-detail-v2', key, String(ttl)],
+      { revalidate: ttl, tags: [ALL_DETAILS_TAG, getProductTag(key)] }
     )();
-  } catch (error) {
-    console.error('Failed to get product by slug:', error);
-    return null;
   }
-}
+);
 
 // Utility function to check if products data is available
 export async function isProductsDataAvailable(): Promise<boolean> {

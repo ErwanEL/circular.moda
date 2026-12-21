@@ -8,6 +8,7 @@ type RevalidateRequestBody = {
   oldSlug?: string;
   paths?: string[];
   event?: string;
+  type?: string;
   record?: unknown;
   oldRecord?: unknown;
   old_record?: unknown;
@@ -31,7 +32,10 @@ function normalizeSlug(slug?: string | null): string | null {
   return trimmed === '' ? null : trimmed;
 }
 
-function getSecret(request: NextRequest, body: RevalidateRequestBody): string | null {
+function getSecret(
+  request: NextRequest,
+  body: RevalidateRequestBody
+): string | null {
   return (
     request.headers.get('x-revalidate-secret') ??
     readBearerToken(request.headers.get('authorization')) ??
@@ -68,15 +72,23 @@ export async function POST(request: NextRequest) {
       getProductSlugFromUnknown(body.oldRecord) ??
       getProductSlugFromUnknown(body.old_record);
 
+    const event = body.type ?? body.event;
+    const previous = body.oldRecord ?? body.old_record;
+    // An update missing half its payload may have changed sellers.
+    const complete =
+      (body.record && previous) ||
+      (event === 'DELETE' && previous) ||
+      (event === 'INSERT' && body.record);
     const result = revalidateProductContent({
       slug,
       oldSlug,
+      records: complete ? [body.record, previous] : [],
       paths: Array.isArray(body.paths) ? body.paths : undefined,
     });
 
     return NextResponse.json({
       ok: true,
-      event: body.event ?? null,
+      event: event ?? null,
       slug,
       oldSlug,
       revalidatedAt: new Date().toISOString(),

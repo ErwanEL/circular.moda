@@ -1,12 +1,13 @@
 'use client';
-import { getFeaturedProducts } from '../lib/helpers';
-import type { Product } from '../lib/types';
+import type { ProductCard } from '../lib/helpers';
 import Cards from './cards';
 import useIsMobile from '../lib/helpers/useIsMobile';
 
-export default function ResponsiveCards({ products }: { products: Product[] }) {
+export default function ResponsiveCards({
+  products,
+}: {
+  products: ProductCard[];
+}) {
   const isMobile = useIsMobile();
-  const count = isMobile ? 6 : 8;
-  const productCards = getFeaturedProducts(products, count);
-  return <Cards products={productCards} />;
+  return <Cards products={isMobile ? products.slice(0, 6) : products} />;
 }
