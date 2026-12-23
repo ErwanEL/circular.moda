@@ -21,3 +21,6 @@ Recherche et filtres en tête, raccourcis de catégories disponibles, découvert
 
 ## 05 · Accessibilité
 Lien d’évitement, ordre DOM de l’en-tête, focus renforcé, boutons et logo plus contrastés, galerie nommée, réduction des animations. Chrome confirme Tab, Entrée et Échap avec menu replié et déplié. Reste à contrôler VoiceOver, TalkBack, zoom natif à 200 %, clavier virtuel, thèmes et appareils physiques.
+
+## 06 · SEO technique
+Canonicales publiques www, robots, sitemap, catégories seules choisies et non vides, balisage Organization, WebSite, ItemList, Product, Offer et BreadcrumbList. Prix ARS, stock nul préservé et aucune disponibilité supposée. Tests HTML locaux via node scripts/test-seo.mjs et tests JSON-LD. Les redirections du domaine nu sont gérées hors dépôt (307 constatée). À contrôler dans Vercel, Search Console et Rich Results après livraison. Évaluer les requêtes du robot sur le proxy image avec les quotas.

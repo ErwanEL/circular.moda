@@ -1,3 +1,6 @@
+import { cache } from 'react';
+import StructuredData from '../ui/structured-data';
+import { siteOrigin, discoverCategories } from '../lib/seo';
 import Link from 'next/link';
 import { getCategoryLabel } from '../lib/product-option-labels';
 import {
@@ -33,8 +36,9 @@ type ProductsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
-async function loadCatalogue({ searchParams }: ProductsPageProps) {
-  const resolvedSearchParams = await searchParams;
+const loadCatalogue = cache(async (key: string) => {
+  const resolvedSearchParams: Awaited<ProductsPageProps['searchParams']> =
+    JSON.parse(key);
   const rawFilters = normalizeProductFiltersInput({
     q: resolvedSearchParams.q,
     category: resolvedSearchParams.category,
@@ -61,13 +65,9 @@ async function loadCatalogue({ searchParams }: ProductsPageProps) {
   const featuredCards = browsing
     ? transformProductsToCards(await getFeaturedProductsList())
     : [];
-  const categories = [
-    'dresses',
-    'jeans',
-    'skirts',
-    'shirts_and_tops',
-    'pants',
-  ].filter((category) => filterOptions.categories.includes(category));
+  const categories = discoverCategories.filter((category) =>
+    filterOptions.categories.includes(category)
+  );
 
   return {
     activeFilters,
@@ -79,9 +79,45 @@ async function loadCatalogue({ searchParams }: ProductsPageProps) {
     initialCards,
     initialNextCursor,
   };
+});
+
+export async function generateMetadata({ searchParams }: ProductsPageProps) {
+  const params = await searchParams;
+  const rawCategory = params.category;
+  const simpleCategory =
+    typeof rawCategory === 'string' &&
+    discoverCategories.includes(rawCategory) &&
+    Object.keys(params).length === 1;
+  const categoryData = simpleCategory
+    ? await loadCatalogue(JSON.stringify(params)).catch(() => null)
+    : null;
+  const category =
+    simpleCategory &&
+    categoryData?.activeFilters.category === rawCategory &&
+    categoryData.initialCards.length
+      ? rawCategory
+      : null;
+  const index = Object.keys(params).length === 0 || !!category;
+  const subject = category ? getCategoryLabel(category) : 'Ropa';
+  const title = subject + ' de segunda mano en Buenos Aires | Circular.moda';
+  const description =
+    'Explorá ' +
+    subject.toLowerCase() +
+    ' de segunda mano por talle, color y precio. Consultá por WhatsApp y coordiná la entrega con quien vende.';
+  const canonical = category ? '/products?category=' + category : '/products';
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    robots: { index, follow: true },
+    openGraph: { title, description, url: canonical },
+  };
 }
+
 export default async function ProductsPage(props: ProductsPageProps) {
-  const data = await loadCatalogue(props).catch((error) => {
+  const data = await loadCatalogue(
+    JSON.stringify(await props.searchParams)
+  ).catch((error) => {
     console.error('Catalogue indisponible', error);
     return null;
   });
@@ -107,7 +143,26 @@ export default async function ProductsPage(props: ProductsPageProps) {
   return (
     <section className="py-6 antialiased md:py-8">
       <div className="mx-auto max-w-screen-xl px-4 2xl:px-0">
-        <h1 className="mb-4 text-2xl font-bold">Ropa de segunda mano</h1>
+        {initialCards.length > 0 && (
+          <StructuredData
+            data={{
+              '@context': 'https://schema.org',
+              '@type': 'ItemList',
+              itemListElement: initialCards.map((item, i) => ({
+                '@type': 'ListItem',
+                position: i + 1,
+                url: siteOrigin + item.href,
+                name: item.title,
+              })),
+            }}
+          />
+        )}
+        <h1 className="mb-4 text-2xl font-bold">
+          {activeFilters.category
+            ? getCategoryLabel(activeFilters.category)
+            : 'Ropa'}{' '}
+          de segunda mano
+        </h1>
 
         <ProductsFilters
           activeFilters={activeFilters}

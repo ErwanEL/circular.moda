@@ -3,6 +3,7 @@ import { getAllBlogArticles } from '../lib/blog';
 import BlogCard from '../ui/blog-card';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/blog' },
   title: 'Blog | circular.moda - Moda circular y sostenible',
   description:
     'Descubre consejos, tendencias y guías sobre moda circular, sostenibilidad y estilo de vida consciente en Buenos Aires.',

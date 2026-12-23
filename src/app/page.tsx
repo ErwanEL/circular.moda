@@ -1,3 +1,5 @@
+import StructuredData from './ui/structured-data';
+import { siteOrigin } from './lib/seo';
 import Hero from './ui/hero';
 import Cta from './ui/cta';
 import Features from './ui/features';
@@ -9,11 +11,31 @@ import LeadMagnet from './ui/lead-magnet';
 import { getFeaturedProducts, signupUrl } from './lib/helpers';
 import InstagramFollowBanner from './ui/instagram-follow-banner';
 
+export const metadata = { alternates: { canonical: '/' } };
+
 export default async function Home() {
   const products = getFeaturedProducts(await getFeaturedProductsList(), 8);
 
   return (
     <main>
+      <StructuredData
+        data={[
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: 'Circular.moda',
+            url: siteOrigin + '/',
+            sameAs: ['https://www.instagram.com/circular_punto_moda/'],
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: 'Circular.moda',
+            url: siteOrigin + '/',
+            inLanguage: 'es-AR',
+          },
+        ]}
+      />
       <Hero />
       <VenderFacil
         cta={{
@@ -27,7 +49,7 @@ export default async function Home() {
       </div>
       <ResponsiveCards products={products} />
       <LeadMagnet />
-      <SocialShare />
+      <SocialShare url={siteOrigin + '/'} />
       <Cta
         variant="centered"
         content={{

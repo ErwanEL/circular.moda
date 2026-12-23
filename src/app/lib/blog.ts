@@ -149,6 +149,7 @@ export function formatBlogDate(dateString: string): string {
  */
 export function generateBlogMetadata(article: BlogArticle) {
   return {
+    alternates: { canonical: '/blog/' + article.slug },
     title: `${article.title} | circular.moda Blog`,
     description: article.excerpt,
     openGraph: {

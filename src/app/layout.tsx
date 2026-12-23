@@ -1,3 +1,4 @@
+import { siteOrigin } from './lib/seo';
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 
@@ -19,6 +20,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
   applicationName: 'Circular Moda',
   title: 'Vende tu ropa usada en Buenos Aires fácil y rápido | circular.moda',
   description:

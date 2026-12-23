@@ -4,14 +4,14 @@ import { getProductIndex } from './lib/products';
 import { sellerPath } from './lib/profile-identity';
 import { supabase } from './lib/supabase';
 
-const baseUrl = 'https://circular.moda';
+import { siteOrigin as baseUrl } from './lib/seo';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static routes with SEO-optimized priorities and change frequencies
   // Priority hierarchy: Homepage (1.0) > Main sections (0.9) > Category pages (0.8) > Individual pages (0.6-0.7)
   const staticRoutes: MetadataRoute.Sitemap = [
     {
-      url: baseUrl,
+      url: baseUrl + '/',
       changeFrequency: 'daily', // Homepage content updates frequently
       priority: 1.0, // Highest priority - always 1.0 for homepage
     },
@@ -77,6 +77,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .in('id', owners.slice(start, start + 100));
     if (error) throw error;
     for (const user of data ?? []) {
+      if (!user.username) continue;
       userRoutes.push({
         url: `${baseUrl}${sellerPath(user)}`,
         changeFrequency: 'weekly',

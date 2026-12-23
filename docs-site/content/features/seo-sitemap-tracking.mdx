@@ -11,7 +11,7 @@ sociaux. Les pages publiques importantes sont aussi listees dans le sitemap :
 homepage, catalogue, pages produit, blog, articles et vitrines vendeur.
 
 Google Tag Manager est chargé en production après accord dans le pied de page. Les routes
-API et les fichiers internes Next.js sont exclus via `robots.txt`.
+API privées et les ressources internes sont exclues, avec exceptions pour les images publiques et les fichiers statiques.
 
 ## Version detaillee
 
@@ -45,7 +45,9 @@ elles utilisent souvent l'URL brute de l'image.
 - routes vendeurs.
 
 `robots.ts` autorise le site public, bloque `/api/` et `/_next/`, et pointe vers
-`https://circular.moda/sitemap.xml`.
+`https://www.circular.moda/sitemap.xml`.
+
+Les URL canoniques utilisent www. Les catégories rapides seules avec résultats sont indexables. Les recherches et combinaisons de filtres portent noindex. Le balisage produit exclut les avis et ne renseigne le stock que si celui-ci est fourni. Le fichier robots autorise le proxy public /api/image et les ressources /_next/static. Les règles robots ne contrôlent aucun accès.
 
 Les produits affilies ne doivent pas entrer dans le sitemap parce qu'ils ne sont
 pas de vraies pages produit internes.

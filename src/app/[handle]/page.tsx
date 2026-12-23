@@ -1,3 +1,4 @@
+import {siteOrigin} from '../lib/seo';
 import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -24,7 +25,7 @@ export async function generateMetadata({
   const title = `${user.boutique_name || `Prendas de ${firstName}`} | circular.moda`;
   const description =
     user.bio || `Mirá las prendas de ${firstName} en circular.moda.`;
-  const url = `https://circular.moda${sellerPath(user)}`;
+  const url = `${siteOrigin}${sellerPath(user)}`;
   return {
     title,
     description,
