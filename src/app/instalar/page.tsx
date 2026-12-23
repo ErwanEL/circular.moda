@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from 'react';
 import { InstallPageButton } from './install-page-button';
 
 export const metadata: Metadata = {
+  alternates:{canonical:'/instalar'},
   title: 'Instalar Circular Moda en tu celular',
   description:
     'Aprendé a instalar Circular Moda en Android, iPhone o iPad y acceder desde tu pantalla de inicio.',

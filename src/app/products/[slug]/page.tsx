@@ -1,3 +1,5 @@
+import StructuredData from '../../ui/structured-data';
+import { siteOrigin, productSchema, breadcrumb } from '../../lib/seo';
 // src/app/products/[slug]/page.tsx
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
@@ -59,7 +61,7 @@ export async function generateMetadata({
 
   return {
     title,
-    alternates: { canonical: `https://circular.moda/products/${product.slug}` },
+    alternates: { canonical: `${siteOrigin}/products/${product.slug}` },
     description,
     openGraph: {
       title,
@@ -67,8 +69,6 @@ export async function generateMetadata({
       images: [
         {
           url: imageUrl,
-          width: 1200,
-          height: 630,
           alt: productName,
         },
       ],
@@ -118,13 +118,17 @@ export default async function ProductPage({
     ? getSuggestedProducts(recommendations, product.id, 6)
     : [];
 
+  const schema = productSchema(product);
   return (
-    <ProductDetail
-      product={product}
-      user={user}
-      sellerProducts={sellerProducts}
-      sellerFirstName={sellerFirstName}
-      suggestedProducts={suggestedProducts}
-    />
+    <>
+      <StructuredData data={[schema, breadcrumb(schema.name, schema.url)]} />
+      <ProductDetail
+        product={product}
+        user={user}
+        sellerProducts={sellerProducts}
+        sellerFirstName={sellerFirstName}
+        suggestedProducts={suggestedProducts}
+      />
+    </>
   );
 }

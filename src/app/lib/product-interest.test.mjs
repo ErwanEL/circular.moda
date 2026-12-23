@@ -32,7 +32,10 @@ test('builds the Circular WhatsApp message with request code and product data', 
   assert.doesNotMatch(message, /Nombre:/);
   assert.match(message, /SKU: SKU-001357/);
   assert.match(message, /Vestido negro/);
-  assert.match(message, /Link: https:\/\/www\.circular\.moda\/products\/vestido-negro/);
+  assert.match(
+    message,
+    /Link: https:\/\/www\.circular\.moda\/products\/vestido-negro/
+  );
   assert.match(message, /comparta mi nombre y WhatsApp con la vendedora/);
 });
 
@@ -51,10 +54,7 @@ test('builds the Circular WhatsApp message with buyer contact when available', (
 test('builds wa.me URLs with normalized phone digits', () => {
   const url = buildWhatsappUrl('+54 9 11 2511-5030', 'Hola Circular');
 
-  assert.equal(
-    url,
-    'https://wa.me/5491125115030?text=Hola%20Circular'
-  );
+  assert.equal(url, 'https://wa.me/5491125115030?text=Hola%20Circular');
 });
 
 test('falls back to the legacy Circular message when interest creation fails', () => {
@@ -136,4 +136,32 @@ test('validates introduction statuses', () => {
   assert.equal(isIntroductionStatus('new'), true);
   assert.equal(isIntroductionStatus('sale_coordinated'), true);
   assert.equal(isIntroductionStatus('unknown'), false);
+});
+
+test('requires the issued WhatsApp message including explicit consent', async () => {
+  const { hasContactConsent } = await import('./product-interest.ts');
+  for (const sku of ['SKU-001529', 'SKU-001525']) {
+    const item = { ...product, sku };
+    const issued = buildCircularProductInterestMessage({
+      code: 'INT-ABC123',
+      product: item,
+    });
+    assert(hasContactConsent(issued.replaceAll('\n', '\r\n'), issued));
+    for (const altered of [
+      'INT-ABC123',
+      issued.replace(/Acepto.*/, ''),
+      issued + '\nNo acepto',
+    ]) {
+      assert(!hasContactConsent(altered, issued));
+    }
+    for (const url of [
+      buildWhatsappUrl(CIRCULAR_WHATSAPP_NUMBER, issued),
+      buildFallbackCircularWhatsappUrl(item),
+    ]) {
+      const target = new URL(url);
+      assert.equal(target.pathname, '/' + CIRCULAR_WHATSAPP_NUMBER);
+      assert.match(target.searchParams.get('text'), /^Hola Circular\.moda/);
+      assert(target.searchParams.get('text').includes(sku));
+    }
+  }
 });

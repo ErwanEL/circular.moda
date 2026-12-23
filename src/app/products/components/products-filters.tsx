@@ -1,4 +1,5 @@
 'use client';
+import { measure } from '@/app/lib/analytics';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -45,8 +46,8 @@ export default function ProductsFilters({
     activeFilters.priceMax !== undefined ? String(activeFilters.priceMax) : ''
   );
   const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
-  const [isSearchStuck, setIsSearchStuck] = useState(false);
-  const searchSentinelRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
   const activeFilterCount = countActiveProductFacetFilters(activeFilters);
 
   function syncDraftFacetFilters(filters: ProductFilters) {
@@ -71,46 +72,63 @@ export default function ProductsFilters({
     setPriceMaxValue('');
   }
 
-  useEffect(() => {
-    setSearchValue(activeFilters.query ?? '');
-  }, [activeFilters.query]);
-
-  useEffect(() => {
-    syncDraftFacetFilters(activeFilters);
-  }, [
-    activeFilters.category,
-    activeFilters.color,
-    activeFilters.gender,
-    activeFilters.size,
-    activeFilters.priceMin,
-    activeFilters.priceMax,
-  ]);
+  // Keep the trigger mounted on history navigation so focus can return to it.
+  const [previousFilters, setPreviousFilters] = useState(activeFilters);
+  if (previousFilters !== activeFilters) {
+    setPreviousFilters(activeFilters);
+    if (previousFilters.query !== activeFilters.query) {
+      setSearchValue(activeFilters.query ?? '');
+    }
+    if (
+      previousFilters.category !== activeFilters.category ||
+      previousFilters.color !== activeFilters.color ||
+      previousFilters.gender !== activeFilters.gender ||
+      previousFilters.size !== activeFilters.size ||
+      previousFilters.priceMin !== activeFilters.priceMin ||
+      previousFilters.priceMax !== activeFilters.priceMax
+    ) {
+      syncDraftFacetFilters(activeFilters);
+    }
+  }
 
   useEffect(() => {
     if (!isMobileModalOpen) {
       return;
     }
 
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const trigger = filterButtonRef.current;
+    const desktop = window.matchMedia('(min-width: 48rem)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setIsMobileModalOpen(false);
+    };
+    const viewport = window.visualViewport;
+    const resize = () => {
+      if (!viewport || viewport.scale !== 1) return;
+      dialog.style.height = viewport.height + 'px';
+      dialog.style.top = viewport.offsetTop + 'px';
+    };
+
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    dialog.showModal();
+    resize();
+    desktop.addEventListener('change', closeOnDesktop);
+    viewport?.addEventListener('resize', resize);
+    viewport?.addEventListener('scroll', resize);
+
     return () => {
+      desktop.removeEventListener('change', closeOnDesktop);
+      viewport?.removeEventListener('resize', resize);
+      viewport?.removeEventListener('scroll', resize);
+      dialog.close();
       document.body.style.overflow = previousOverflow;
+      if (!desktop.matches) trigger?.focus({ preventScroll: true });
     };
   }, [isMobileModalOpen]);
-
-  // Detect when the sticky search bar is "stuck" (scrolled under the header)
-  // so it can shrink in height. The sentinel sits just above the search bar.
-  useEffect(() => {
-    const el = searchSentinelRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsSearchStuck(!entry.isIntersecting),
-      { rootMargin: '-64px 0px 0px 0px', threshold: 0 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   function navigateWithFilters(nextFilters: ProductFilters) {
     const params = new URLSearchParams(searchParams?.toString() ?? '');
@@ -152,6 +170,7 @@ export default function ProductsFilters({
 
   function handleSearchSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    measure('search_submit');
     navigateWithFilters(buildFiltersWithSearch());
   }
 
@@ -169,6 +188,7 @@ export default function ProductsFilters({
 
   function handleApplyFilters(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    measure('filter_apply');
     navigateWithFilters({
       query: activeFilters.query,
       ...buildDraftFacetFilters(),
@@ -187,6 +207,7 @@ export default function ProductsFilters({
 
   function handleApplyMobileFilters() {
     setIsMobileModalOpen(false);
+    measure('filter_apply');
     navigateWithFilters({
       query: activeFilters.query,
       ...buildDraftFacetFilters(),
@@ -306,15 +327,7 @@ export default function ProductsFilters({
 
   return (
     <>
-      {/* Sentinel: marks where the search bar starts, to detect "stuck". */}
-      <div ref={searchSentinelRef} aria-hidden className="h-px" />
-
-      {/* Only the search is sticky; it shrinks in height once stuck. */}
-      <div
-        className={`sticky top-12 z-30 transition-all duration-200 ${
-          isSearchStuck ? 'py-2' : 'py-0'
-        }`}
-      >
+      <div>
         <form
           onSubmit={handleSearchSubmit}
           className="flex flex-col gap-3 sm:flex-row"
@@ -326,9 +339,7 @@ export default function ProductsFilters({
             <span className="sr-only">Buscar productos</span>
             <div
               dir="ltr"
-              className={`flex min-w-0 items-center gap-2 rounded-full border border-gray-200 bg-white pr-2 pl-3 transition-all duration-200 sm:pl-4 dark:border-gray-700 dark:bg-gray-950 ${
-                isSearchStuck ? 'py-2' : 'py-3.5'
-              }`}
+              className="flex min-w-0 items-center gap-2 rounded-full border border-gray-200 bg-white pr-2 pl-3 transition-all duration-200 sm:pl-4 dark:border-gray-700 dark:bg-gray-950 py-3.5"
             >
               <svg
                 className="pointer-events-none h-5 w-5 shrink-0 self-center text-gray-400"
@@ -352,7 +363,7 @@ export default function ProductsFilters({
                 role="searchbox"
                 value={searchValue}
                 onChange={(event) => setSearchValue(event.target.value)}
-                placeholder="Buscar en el catalogo"
+                placeholder="Buscar en el catálogo"
                 className="catalog-search-input min-h-0 min-w-0 flex-1 appearance-none self-center border-0 bg-transparent py-0 text-sm leading-5 text-gray-900 shadow-none ring-0 outline-none focus:border-0 focus:shadow-none focus:ring-0 focus:outline-none focus-visible:border-0 focus-visible:shadow-none focus-visible:ring-0 focus-visible:outline-none dark:text-white"
               />
               <div className="flex h-9 w-9 shrink-0 items-center justify-center self-center">
@@ -389,9 +400,7 @@ export default function ProductsFilters({
           <button
             type="submit"
             disabled={isPending}
-            className={`hidden rounded-full bg-gray-900 px-5 text-sm font-medium text-white transition-all duration-200 hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-60 sm:block dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 ${
-              isSearchStuck ? 'py-2' : 'py-3.5'
-            }`}
+            className="hidden rounded-full bg-gray-900 px-5 text-sm font-medium text-white transition-all duration-200 hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-60 sm:block dark:bg-white dark:text-gray-900 dark:hover:bg-gray-200 py-3.5"
           >
             {isPending ? 'Buscando...' : 'Buscar'}
           </button>
@@ -402,6 +411,7 @@ export default function ProductsFilters({
         <div className="flex justify-end md:hidden">
           <button
             type="button"
+            ref={filterButtonRef}
             onClick={handleOpenMobileModal}
             aria-haspopup="dialog"
             aria-expanded={isMobileModalOpen}
@@ -456,10 +466,10 @@ export default function ProductsFilters({
       </div>
 
       {isMobileModalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-white md:hidden dark:bg-gray-950"
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={dialogRef}
+          className="catalog-filters-dialog bg-white dark:bg-gray-950"
+          onCancel={handleCloseMobileModal}
           aria-label="Filtros de productos"
         >
           <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-800">
@@ -497,7 +507,7 @@ export default function ProductsFilters({
             </button>
           </div>
 
-          <div className="flex h-[calc(100dvh-73px)] flex-col">
+          <div className="catalog-filters-body flex flex-col">
             <div className="flex-1 overflow-y-auto px-5 py-6">
               <div className="grid gap-5">{renderFilterFields()}</div>
             </div>
@@ -522,7 +532,7 @@ export default function ProductsFilters({
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

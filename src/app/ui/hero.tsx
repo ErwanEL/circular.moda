@@ -1,6 +1,4 @@
-import HeroImage from '../../../public/woman-in-red.png';
 import Button from './button';
-import Image from 'next/image';
 import { signupUrl } from '../lib/helpers';
 
 interface HeroProps {
@@ -10,7 +8,7 @@ interface HeroProps {
 
 export default function Hero({
   heading = 'Tu armario está lleno de ropa que no usás',
-  description = 'Vendé tu ropa por WhatsApp, liberá espacio y quedate con el 100 % de la plata para renovar tu armario',
+  description = 'Vendé ropa usada en Buenos Aires sin comisión de Circular. Para publicar, entrá con tu email y completá tu perfil.',
 }: HeroProps) {
   const content = {
     heading,
@@ -20,11 +18,10 @@ export default function Hero({
       link: signupUrl('/me/product/add'),
     },
     secondaryButton: {
-      text: 'Cómo funciona',
-      link: '/como-funciona',
+      text: 'Ver catálogo',
+      link: '/products',
     },
     image: {
-      src: HeroImage,
       alt: 'Dos mujeres sonrientes probándose ropa de moda circular en una habitación luminosa.',
     },
   };
@@ -32,17 +29,20 @@ export default function Hero({
   return (
     <section>
       <div className="mx-auto grid h-auto max-w-screen-xl px-4 py-8 lg:h-[500px] lg:grid-cols-12 lg:gap-8 lg:py-16 xl:gap-0">
-        {/* Mobile Image */}
-        <div className="mb-8 flex justify-center lg:hidden">
-          <div className="relative h-56 w-full max-w-xs">
-            <Image
-              fill={true}
-              src={content.image.src}
-              alt={content.image.alt}
-              className="rounded-3xl"
-              style={{ objectFit: 'cover' }}
-            />
-          </div>
+        <div className="hero-photo">
+          {/* Static variants avoid server-side transformations. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/woman-in-red-640.webp"
+            srcSet="/woman-in-red-320.webp 320w, /woman-in-red-640.webp 640w, /woman-in-red-1024.webp 1024w"
+            sizes="(min-width: 64rem) min(41vw, 32rem), min(20rem, 100vw - 2rem)"
+            width={640}
+            height={640}
+            fetchPriority="high"
+            loading="eager"
+            className="rounded-3xl"
+            alt={content.image.alt}
+          />
         </div>
         <div className="mr-auto place-self-center lg:col-span-7">
           <h1 className="mb-4 max-w-2xl text-4xl leading-none font-extrabold tracking-tight md:text-5xl xl:text-6xl dark:text-white">
@@ -51,7 +51,7 @@ export default function Hero({
           <p className="mb-6 max-w-2xl font-light text-gray-900 md:text-lg lg:mb-8 lg:text-xl dark:text-gray-400">
             {content.description}
           </p>
-          <div className="flex flex-col gap-4 sm:flex-row">
+          <div className="hero-actions flex flex-col gap-4 sm:flex-row">
             <Button
               size="xl"
               link={content.primaryButton.link}
@@ -73,6 +73,12 @@ export default function Hero({
                   />
                 </svg>
               }
+            />
+            <Button
+              size="lg"
+              variant="secondary"
+              text={content.secondaryButton.text}
+              link={content.secondaryButton.link}
             />
           </div>
           {/* 0 Comisión Badge - After Button */}
@@ -105,22 +111,9 @@ export default function Hero({
                     clipRule="evenodd"
                   />
                 </svg>
-                Solo CABA
+                Buenos Aires
               </div>
             </div>
-          </div>
-        </div>
-        {/* Desktop Image */}
-        <div className="hidden lg:col-span-5 lg:mt-0 lg:flex">
-          <div className="h-xl relative w-xl">
-            <Image
-              fill={true}
-              src={content.image.src}
-              // sizes="300px"
-              alt={content.image.alt}
-              className="rounded-3xl"
-              style={{ objectFit: 'cover' }}
-            />
           </div>
         </div>
       </div>

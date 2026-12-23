@@ -1,4 +1,5 @@
 'use client';
+import { analyticsAllowed } from '../lib/analytics';
 
 import {
   createContext,
@@ -54,12 +55,14 @@ function isStandalone(): boolean {
 }
 
 function trackPwaEvent(payload: PwaAnalyticsEvent): void {
+  if (!analyticsAllowed()) return;
   const analyticsWindow = window as WindowWithDataLayer;
   analyticsWindow.dataLayer = analyticsWindow.dataLayer || [];
   analyticsWindow.dataLayer.push(payload);
 }
 
 function trackFirstStandaloneOpen(platform: InstallPlatform): void {
+  if (!analyticsAllowed()) return;
   try {
     if (localStorage.getItem(STANDALONE_TRACKED_KEY) === '1') return;
     localStorage.setItem(STANDALONE_TRACKED_KEY, '1');

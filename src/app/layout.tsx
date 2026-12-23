@@ -1,6 +1,6 @@
+import { siteOrigin } from './lib/seo';
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
-import { GoogleTagManager } from '@next/third-parties/google';
 
 import './globals.css';
 
@@ -20,10 +20,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteOrigin),
   applicationName: 'Circular Moda',
   title: 'Vende tu ropa usada en Buenos Aires fácil y rápido | circular.moda',
   description:
-    'Vendé tu ropa usada fácil y rápido con circular.moda en Buenos Aires. Enviás fotos por WhatsApp y ganás dinero sin comisiones. Solo CABA y GBA.',
+    'Vendé tu ropa usada fácil y rápido con circular.moda en Buenos Aires. Publicá fotos y precios desde tu cuenta. Coordiná por WhatsApp sin comisión de Circular.',
   openGraph: {
     title: 'Vende tu ropa usada en Buenos Aires fácil y rápido | circular.moda',
     description:
@@ -52,15 +53,17 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <PwaInstallProvider>
+          <a href="#contenido" className="skip-content">
+            Saltar al contenido
+          </a>
           <Header />
-          {children}
+          <div id="contenido" tabIndex={-1}>
+            {children}
+          </div>
           <WhatsappFloat />
           {/* <Popup /> */}
           <Footer />
         </PwaInstallProvider>
-        {process.env.NODE_ENV === 'production' && (
-          <GoogleTagManager gtmId="GTM-P8TK9FBN" />
-        )}
       </body>
     </html>
   );

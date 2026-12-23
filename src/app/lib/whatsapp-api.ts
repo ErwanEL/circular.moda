@@ -52,8 +52,7 @@ export function getWhatsappConfig() {
       env('INSTAGRAM_GRAPH_API_VERSION') ??
       DEFAULT_GRAPH_API_VERSION,
     productInterestTemplate:
-      env('WHATSAPP_PRODUCT_INTEREST_TEMPLATE') ??
-      'product_interest_seller',
+      env('WHATSAPP_PRODUCT_INTEREST_TEMPLATE') ?? 'product_interest_seller',
     templateLanguage:
       env('WHATSAPP_TEMPLATE_LANGUAGE') ?? DEFAULT_TEMPLATE_LANGUAGE,
     automationEnabled: env('WHATSAPP_AUTOMATION_ENABLED') === 'true',
@@ -67,7 +66,10 @@ export function isWhatsappAutomationConfigured() {
 
 export function isWhatsappAutomationEnabled() {
   const config = getWhatsappConfig();
-  return config.automationEnabled && Boolean(config.accessToken && config.phoneNumberId);
+  return (
+    config.automationEnabled &&
+    Boolean(config.accessToken && config.phoneNumberId)
+  );
 }
 
 export function normalizeWhatsappRecipient(phone: string | null | undefined) {
@@ -102,11 +104,7 @@ export async function sendWhatsappTemplateMessage(
   const config = getWhatsappConfig();
 
   if (!config.accessToken || !config.phoneNumberId) {
-    throw new WhatsappApiError(
-      'WhatsApp API is not configured',
-      503,
-      null
-    );
+    throw new WhatsappApiError('WhatsApp API is not configured', 503, null);
   }
 
   const recipient = normalizeWhatsappRecipient(input.to);
@@ -114,31 +112,34 @@ export async function sendWhatsappTemplateMessage(
     throw new WhatsappApiError('Invalid WhatsApp recipient', 400, null);
   }
 
-  const response = await fetch(getGraphUrl(`${config.phoneNumberId}/messages`), {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${config.accessToken}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      messaging_product: 'whatsapp',
-      to: recipient,
-      type: 'template',
-      template: {
-        name: input.templateName,
-        language: {
-          code: input.languageCode ?? config.templateLanguage,
-        },
-        components: [
-          {
-            type: 'body',
-            parameters: input.bodyParameters,
-          },
-        ],
+  const response = await fetch(
+    getGraphUrl(`${config.phoneNumberId}/messages`),
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${config.accessToken}`,
+        'Content-Type': 'application/json',
       },
-    }),
-    cache: 'no-store',
-  });
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        to: recipient,
+        type: 'template',
+        template: {
+          name: input.templateName,
+          language: {
+            code: input.languageCode ?? config.templateLanguage,
+          },
+          components: [
+            {
+              type: 'body',
+              parameters: input.bodyParameters,
+            },
+          ],
+        },
+      }),
+      cache: 'no-store',
+    }
+  );
 
   const payload = (await response.json().catch(() => null)) as unknown;
 
@@ -193,7 +194,7 @@ export function verifyWhatsappWebhookToken(
 
 export function verifyMetaSignature(rawBody: string, signature: string | null) {
   const config = getWhatsappConfig();
-  if (!config.appSecret) return true;
+  if (!config.appSecret) return false;
   if (!signature?.startsWith('sha256=')) return false;
 
   const expected = createHmac('sha256', config.appSecret)

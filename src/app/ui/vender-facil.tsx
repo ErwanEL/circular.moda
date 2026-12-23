@@ -18,18 +18,18 @@ export type VenderFacilProps = {
 const venderFacilSteps = [
   {
     img: '/step1.webp',
-    title: 'Mandá tus fotos por WhatsApp',
-    desc: 'Sacales unas fotos de tus prendas, indicá el precio que querés cobrar y mandalas por WhatsApp.',
+    title: 'Entrá y prepará las fotos',
+    desc: 'Entrá con tu email y completá tu perfil. Subí fotos con luz natural y elegí la portada.',
   },
   {
     img: '/step2.webp',
-    title: 'Se publica al instante en el catálogo.',
-    desc: 'Se publica al instante tu prenda a circular.moda con precio y descripción clara para que la vea todos los visitantes.',
+    title: 'Tu prenda en el catálogo',
+    desc: 'Incluí el talle, el estado y el precio para que quienes vean tu prenda puedan elegir.',
   },
   {
     img: '/step3.webp',
     title: 'Vendé directo, sin comisiones',
-    desc: 'Alguien se cope con tu ropa? Te escribe al toque por WhatsApp para cerrar la venta. Sin comisiones: lo que cobras es tuyo.',
+    desc: 'Circular recibe las consultas por WhatsApp y te ayuda a contactar a quien quiere comprar. Acuerden el pago y la entrega entre ustedes.',
   },
 ];
 

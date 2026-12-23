@@ -10,8 +10,8 @@ Le site genere des metadata pour aider les moteurs de recherche et les partages
 sociaux. Les pages publiques importantes sont aussi listees dans le sitemap :
 homepage, catalogue, pages produit, blog, articles et vitrines vendeur.
 
-Le tracking Google Tag Manager est ajoute seulement en production. Les routes
-API et les fichiers internes Next.js sont exclus via `robots.txt`.
+Google Tag Manager est chargé en production après accord dans le pied de page. Les routes
+API privées et les ressources internes sont exclues, avec exceptions pour les images publiques et les fichiers statiques.
 
 ## Version detaillee
 
@@ -45,7 +45,9 @@ elles utilisent souvent l'URL brute de l'image.
 - routes vendeurs.
 
 `robots.ts` autorise le site public, bloque `/api/` et `/_next/`, et pointe vers
-`https://circular.moda/sitemap.xml`.
+`https://www.circular.moda/sitemap.xml`.
+
+Les URL canoniques utilisent www. Les catégories rapides seules avec résultats sont indexables. Les recherches et combinaisons de filtres portent noindex. Le balisage produit exclut les avis et ne renseigne le stock que si celui-ci est fourni. Le fichier robots autorise le proxy public /api/image et les ressources /_next/static. Les règles robots ne contrôlent aucun accès.
 
 Les produits affilies ne doivent pas entrer dans le sitemap parce qu'ils ne sont
 pas de vraies pages produit internes.
@@ -55,7 +57,7 @@ pas de vraies pages produit internes.
 <details>
 <summary><strong>Tracking production</strong></summary>
 
-Google Tag Manager est rendu dans le layout uniquement quand
+Le choix est facultatif, désactivé par défaut et révocable dans le pied de page. Le composant AnalyticsPreferences charge GTM après accord et uniquement quand
 `NODE_ENV === 'production'`.
 
 Le container configure dans le code est :
@@ -97,7 +99,7 @@ Tests manuels :
 4. Verifier une vitrine vendeur.
 5. Verifier un article blog.
 6. Tester les liens WhatsApp/X/Facebook et la copie de lien.
-7. En production, verifier que GTM est present.
+7. Vérifier GTM absent par défaut, actif après accord en production, puis absent après retrait.
 
 Tests techniques :
 

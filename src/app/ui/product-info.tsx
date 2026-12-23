@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { HiChevronRight } from 'react-icons/hi2';
 import { translateColorToSpanish } from '../lib/helpers';
 import type { Product, User } from '../lib/types';
-import { ProductStarRating } from './product-star-rating';
 
 function getSellerProductCount(user: User | null | undefined): number | null {
   if (user?.productCount !== undefined) {
@@ -33,10 +32,9 @@ function getVitrineCtaLabel(firstName: string, count: number | null): string {
 type ProductInfoProps = {
   product: Product;
   user?: User | null;
-  rating: { value: number; count: number };
 };
 
-export function ProductInfo({ product, user, rating }: ProductInfoProps) {
+export function ProductInfo({ product, user }: ProductInfoProps) {
   const productColor = product.Color
     ? translateColorToSpanish(product.Color.toLowerCase())
     : 'Desconocido';
@@ -71,13 +69,6 @@ export function ProductInfo({ product, user, rating }: ProductInfoProps) {
       </div>
 
       <div className="mt-2 space-y-2">
-        <div className="flex items-center gap-2">
-          <ProductStarRating value={rating.value} />
-          <p className="text-sm leading-none font-medium text-gray-500 dark:text-gray-400">
-            Calificación del vendedor
-          </p>
-        </div>
-
         {/* Seller vitrina */}
         {firstName &&
           (user?.id ? (
@@ -88,10 +79,12 @@ export function ProductInfo({ product, user, rating }: ProductInfoProps) {
               <div className="min-w-0 flex-1 text-left">
                 <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
                   {firstName}
-                  <span className="font-normal text-gray-500 dark:text-gray-400">
-                    {' '}
-                    · CABA
-                  </span>
+                  {user.city && (
+                    <span className="font-normal text-gray-500 dark:text-gray-400">
+                      {' '}
+                      · {user.city}
+                    </span>
+                  )}
                 </p>
                 <p className="mt-1 text-sm font-medium text-primary-800 group-hover:underline">
                   {getVitrineCtaLabel(firstName, getSellerProductCount(user))}
@@ -107,8 +100,7 @@ export function ProductInfo({ product, user, rating }: ProductInfoProps) {
               <span className="font-bold text-gray-900 dark:text-white">
                 {firstName}
               </span>
-              {' – '}
-              <span className="font-bold">CABA</span>
+              {user?.city && <span> · {user.city}</span>}
               {(() => {
                 const productCount = getSellerProductCount(user);
                 if (productCount !== null && productCount > 0) {

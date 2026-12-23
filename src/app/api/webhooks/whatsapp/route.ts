@@ -10,7 +10,10 @@ import {
   maybeNotifyProductSeller,
   updateInterestRequest,
 } from '@/app/lib/whatsapp-product-interest';
-import type { ProductInterestSnapshot } from '@/app/lib/product-interest';
+import {
+  hasContactConsent,
+  type ProductInterestSnapshot,
+} from '@/app/lib/product-interest';
 
 const CACHE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -56,6 +59,7 @@ type WhatsappWebhookPayload = {
 };
 
 type InterestRequestRow = {
+  whatsapp_message: string | null;
   id: number;
   code: string;
   product_sku: string;
@@ -82,9 +86,7 @@ function extractStatuses(payload: WhatsappWebhookPayload) {
 
   for (const entry of payload.entry ?? []) {
     for (const change of entry.changes ?? []) {
-      const phoneNumberId = getString(
-        change.value?.metadata?.phone_number_id
-      );
+      const phoneNumberId = getString(change.value?.metadata?.phone_number_id);
 
       for (const status of change.value?.statuses ?? []) {
         const messageId = getString(status.id);
@@ -130,7 +132,9 @@ function getProductUrl(request: InterestRequestRow) {
     : null;
 }
 
-function toProductSnapshot(request: InterestRequestRow): ProductInterestSnapshot {
+function toProductSnapshot(
+  request: InterestRequestRow
+): ProductInterestSnapshot {
   return {
     sku: request.product_sku,
     name: request.product_name,
@@ -161,6 +165,7 @@ async function handleIncomingInterestMessage(input: {
         [
           'id',
           'code',
+          'whatsapp_message',
           'product_sku',
           'product_slug',
           'product_name',
@@ -174,7 +179,10 @@ async function handleIncomingInterestMessage(input: {
       .maybeSingle();
 
     if (error) {
-      console.error('[WhatsApp Webhook] Interest request lookup failed:', error);
+      console.error(
+        '[WhatsApp Webhook] Interest request lookup failed:',
+        error
+      );
     } else {
       requestRow = data as InterestRequestRow | null;
     }
@@ -183,15 +191,12 @@ async function handleIncomingInterestMessage(input: {
   await insertWhatsappLog({
     product_interest_request_id: requestRow?.id ?? null,
     direction: 'inbound',
-    recipient_phone: buyerPhone,
+    recipient_phone: null,
     message_id: messageId,
     status: code ? 'matched_interest_code' : 'unmatched',
     payload: {
       phoneNumberId: input.phoneNumberId,
-      waId,
-      profileName: buyerName,
-      code,
-      body,
+      matched: Boolean(requestRow),
     },
   });
 
@@ -203,20 +208,27 @@ async function handleIncomingInterestMessage(input: {
     };
   }
 
+  if (
+    !body ||
+    !requestRow.whatsapp_message ||
+    !hasContactConsent(body, requestRow.whatsapp_message)
+  ) {
+    return {
+      matched: true,
+      sellerNotified: false,
+      reason: 'manual_review_required',
+    };
+  }
+  if (requestRow.seller_notification_message_id) {
+    return { matched: true, sellerNotified: false, reason: 'already_notified' };
+  }
+
   await updateInterestRequest(requestRow.id, {
     buyer_name: buyerName,
     buyer_phone: buyerPhone,
     buyer_consent_at: new Date().toISOString(),
     buyer_consent_source: 'whatsapp_inbound_message',
   });
-
-  if (requestRow.seller_notification_message_id) {
-    return {
-      matched: true,
-      sellerNotified: false,
-      reason: 'already_notified',
-    };
-  }
 
   const seller = await findProductInterestSeller(requestRow.seller_id);
   const automation = await maybeNotifyProductSeller({
@@ -286,7 +298,10 @@ async function storeStatus(input: {
       .eq('id', requestId);
 
     if (updateError) {
-      console.error('[WhatsApp Webhook] Request status update failed:', updateError);
+      console.error(
+        '[WhatsApp Webhook] Request status update failed:',
+        updateError
+      );
     }
   }
 }
@@ -310,7 +325,9 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const rawBody = await request.text();
 
-  if (!verifyMetaSignature(rawBody, request.headers.get('x-hub-signature-256'))) {
+  if (
+    !verifyMetaSignature(rawBody, request.headers.get('x-hub-signature-256'))
+  ) {
     return NextResponse.json(
       { error: 'Invalid WhatsApp webhook signature' },
       { status: 401, headers: CACHE_HEADERS }
@@ -344,9 +361,7 @@ export async function POST(request: NextRequest) {
 
   for (const entry of payload.entry ?? []) {
     for (const change of entry.changes ?? []) {
-      const phoneNumberId = getString(
-        change.value?.metadata?.phone_number_id
-      );
+      const phoneNumberId = getString(change.value?.metadata?.phone_number_id);
 
       for (const message of change.value?.messages ?? []) {
         if (getString(message.type) !== 'text') continue;

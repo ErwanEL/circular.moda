@@ -44,7 +44,7 @@ export function transformSupabaseToProduct(row: ProductRow): Product {
   const price = row.Price ?? row.price;
   const size = row.Size || row.size;
   const category = row.category;
-  const stock = row.stock || row['Stock Levels'] || 1;
+  const stock = row.stock ?? row['Stock Levels'];
   const color = row.Color || row.color;
   const description = row.description || row.Description;
   const gender = Array.isArray(row.gender)

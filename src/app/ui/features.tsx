@@ -27,7 +27,8 @@ const content = {
         </svg>
       ),
       title: 'Vaciá tu armario.',
-      description: 'Vendé tu prenda y cobrala al toque, sin pagar comisión.',
+      description:
+        'Acordá el pago con quien compra. Circular no cobra comisión.',
     },
     {
       icon: (
@@ -47,9 +48,9 @@ const content = {
           />
         </svg>
       ),
-      title: 'Publicación fácil en WhatsApp.',
+      title: 'Consultas por WhatsApp.',
       description:
-        'Mandá fotos de la prenda por WhatsApp y se publican al instante en el catálogo.',
+        'Circular recibe las consultas y facilita el contacto con vos.',
     },
     {
       icon: (
@@ -71,7 +72,7 @@ const content = {
       ),
       title: 'Vendé de manera local.',
       description:
-        'Comprá o vendé de forma local. Todas las prendas están en Buenos Aires',
+        'Confirmá el barrio y las opciones de entrega antes de acordar la compra.',
     },
   ],
 };

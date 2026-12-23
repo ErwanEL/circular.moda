@@ -22,6 +22,24 @@ La grille principale affiche une carte par ligne sous 640 px, deux cartes de
 progressif sont conservés. Cette disposition concerne aussi les cartes
 newsletter et affiliées insérées dans la grille.
 
+Sur mobile, le menu propose « Contacto por WhatsApp ». Le raccourci flottant
+reste réservé aux écrans d'au moins 64 rem avec pointeur principal précis,
+hors fenêtre modale. Le bouton de mise en relation reste sur la fiche produit.
+
+Le panneau mobile de filtres utilise un dialogue natif. Échap et Annuler
+abandonnent les modifications et rendent le focus au bouton Filtros.
+Le pied du panneau tient compte de la zone sûre et du clavier virtuel.
+
+### Vérification des actions mobiles
+
+Avec Chrome installé, lancer `npm run dev -- -H 127.0.0.1`, puis
+`npm run test:mobile` dans un second terminal. Pour un autre port local,
+utiliser par exemple `TEST_URL=http://127.0.0.1:3012 npm run test:mobile`.
+Le test utilise un catalogue contenant des robes, vérifie les actions à
+320, 375, 390 et 430 px et bloque les requêtes POST du navigateur.
+Compléter sur iPhone et Android avec le clavier ouvert dans les filtres,
+puis vérifier la rotation et le retour au catalogue.
+
 Chaque produit a sa page detail `/products/[slug]`. Cette page affiche les
 images, les informations produit, le vendeur, le bouton WhatsApp, les autres
 prendas du meme vendeur et des produits suggeres.
@@ -163,8 +181,7 @@ correctes partout, y compris dans les previews sociales.
 <details>
 <summary><strong>Produits mis en avant</strong></summary>
 
-Les produits avec `featured = true` sont affiches en haut du catalogue dans le
-bloc `Destacados`.
+La recherche et les filtres précèdent les catégories rapides, Destacados et Instagram. Ces trois blocs sont réservés au catalogue sans filtre ni recherche. Un résultat vide rappelle les critères et permet de revenir au catalogue ou de retirer les filtres en gardant la recherche.
 
 La selection vient de Supabase via `getFeaturedProductsList`. Elle est aussi
 cachee avec le tag global `products`, donc une modification de featured doit

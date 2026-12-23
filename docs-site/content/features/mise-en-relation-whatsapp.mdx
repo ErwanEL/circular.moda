@@ -15,8 +15,11 @@ la page publique. Depuis `/admin/introductions`, l'admin retrouve la demande,
 complete le nom/telephone de l'acheteuse, puis utilise des templates prets a
 copier ou a ouvrir dans WhatsApp.
 
-Le systeme n'envoie pas encore de messages automatiquement et ne cree pas de
-groupe WhatsApp automatiquement. Ces actions restent manuelles.
+Le webhook exige une signature valide avec `WHATSAPP_APP_SECRET`. Vérifier sa
+présence avant déploiement. Une notification à la vendeuse est possible si
+l’automatisation est activée et configurée et si le message reçu correspond
+au message émis avec autorisation explicite. Un texte modifié demande une
+vérification manuelle dans WhatsApp. Aucun groupe n’est créé automatiquement.
 
 ## Version detaillee
 
@@ -26,7 +29,7 @@ groupe WhatsApp automatiquement. Ces actions restent manuelles.
 Flux public :
 
 1. L'acheteuse ouvre une fiche `/products/[slug]`.
-2. Elle clique sur `Hacer una oferta al vendedor`.
+2. Elle clique sur `Consultar por WhatsApp`.
 3. Le composant `ProductInterestButton` appelle `POST /api/product-interest`.
 4. L'API retrouve le produit et cree une ligne dans
    `product_interest_requests`.
@@ -35,7 +38,7 @@ Flux public :
    la taille, la couleur et le lien produit.
 
 Si l'API echoue, par exemple parce que la table Supabase n'a pas encore ete
-creee, le bouton retombe sur l'ancien message WhatsApp sans code. L'achat ne
+creee, le bouton retombe sur un message adressé à Circular sans code. L'achat ne
 doit donc pas etre bloque par le MVP de suivi.
 
 </details>
@@ -204,7 +207,7 @@ Preparation :
 Tests manuels :
 
 1. Ouvrir une fiche produit.
-2. Cliquer sur `Hacer una oferta al vendedor`.
+2. Cliquer sur `Consultar por WhatsApp`.
 3. Verifier que WhatsApp s'ouvre avec un code `INT-...`.
 4. Ouvrir `/admin/introductions`.
 5. Verifier que la demande apparait.

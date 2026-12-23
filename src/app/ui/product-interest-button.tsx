@@ -1,4 +1,5 @@
 'use client';
+import { measure } from '@/app/lib/analytics';
 
 import { useMemo, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
@@ -18,6 +19,7 @@ type ProductInterestResponse = {
 };
 
 function openWhatsappUrl(url: string, popup: Window | null) {
+  measure('whatsapp_redirect');
   if (popup) {
     try {
       popup.opener = null;
@@ -48,6 +50,7 @@ export function ProductInterestButton({ product }: ProductInterestButtonProps) {
 
   async function handleClick() {
     if (loading) return;
+    measure('offer_click');
     setLoading(true);
 
     const popup = window.open('', '_blank');
@@ -75,7 +78,10 @@ export function ProductInterestButton({ product }: ProductInterestButtonProps) {
 
       openWhatsappUrl(whatsappUrl, popup);
     } catch (error) {
-      console.warn('[Product Interest] Falling back to legacy WhatsApp:', error);
+      console.warn(
+        '[Product Interest] Falling back to legacy WhatsApp:',
+        error
+      );
       openWhatsappUrl(fallbackUrl, popup);
     } finally {
       setLoading(false);
@@ -85,11 +91,12 @@ export function ProductInterestButton({ product }: ProductInterestButtonProps) {
   return (
     <Button
       size="xl"
-      text={loading ? 'Preparando WhatsApp...' : 'Hacer una oferta al vendedor'}
+      text={loading ? 'Preparando WhatsApp...' : 'Consultar por WhatsApp'}
       variant="primary"
       solid
       bold
       className="w-full text-white sm:w-auto dark:text-gray-900"
+      aria-describedby="contact-details"
       onClick={handleClick}
       disabled={loading}
       endIcon={<FaWhatsapp className="ml-2 h-6 w-6" aria-hidden="true" />}
