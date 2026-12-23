@@ -42,7 +42,10 @@ async function withCleanEnv(fn) {
 }
 
 test('normalizes WhatsApp recipients to digits', () => {
-  assert.equal(normalizeWhatsappRecipient('+54 9 11 2511-5030'), '5491125115030');
+  assert.equal(
+    normalizeWhatsappRecipient('+54 9 11 2511-5030'),
+    '5491125115030'
+  );
   assert.equal(normalizeWhatsappRecipient('abc'), null);
 });
 
@@ -90,8 +93,19 @@ test('validates webhook verify token when configured', async () => {
   });
 });
 
-test('accepts webhook signature checks when no app secret is configured', () => {
+test('rejects webhook signature checks when no app secret is configured', () => {
   return withCleanEnv(() => {
-    assert.equal(verifyMetaSignature('{"ok":true}', null), true);
+    assert.equal(verifyMetaSignature('{"ok":true}', null), false);
+  });
+});
+
+test('checks signed webhook bodies before processing', async () => {
+  const { createHmac } = await import('node:crypto');
+  await withCleanEnv(() => {
+    process.env.WHATSAPP_APP_SECRET = 'test-only';
+    const signature =
+      'sha256=' + createHmac('sha256', 'test-only').update('{}').digest('hex');
+    assert(verifyMetaSignature('{}', signature));
+    assert(!verifyMetaSignature('changed', signature));
   });
 });

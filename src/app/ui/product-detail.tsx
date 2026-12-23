@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { FaShieldAlt } from 'react-icons/fa';
 import type { Product } from '../lib/types';
 import SocialShare from './social-share';
 import Card from './card';
@@ -20,10 +19,6 @@ import { sellerPath } from '../lib/profile-identity';
 type ProductDetailProps = {
   product: Product;
   user?: User | null;
-  rating?: {
-    value: number;
-    count: number;
-  };
   suggestedProducts?: ProductCardItem[];
   sellerProducts?: ProductCardItem[];
   sellerFirstName?: string | null;
@@ -49,7 +44,6 @@ type ProductCardItem = {
 export default function ProductDetail({
   product,
   user,
-  rating = { value: 5.0, count: 345 },
   sellerProducts = [],
   sellerFirstName = null,
   suggestedProducts = [],
@@ -90,20 +84,25 @@ export default function ProductDetail({
 
           {/* Product Info */}
           <div>
-            <ProductInfo product={product} user={user} rating={rating} />
+            <ProductInfo product={product} user={user} />
 
-            {/* Action Buttons */}
-            <div className="mt-6 sm:mt-8 sm:flex sm:items-center sm:gap-4">
-              <ProductInterestButton product={product} />
-            </div>
-
-            {/* Trust Badge */}
-            <div className="mt-4 flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
-              <FaShieldAlt className="text-primary-800 h-4 w-4 flex-shrink-0" />
-              <p className="leading-relaxed">
-                <span className="font-bold">Sin comisión.</span> Coordinás pago
-                y entrega directamente con la persona vendedora.
+            <div
+              className="mt-6 space-y-2 text-sm text-gray-700 dark:text-gray-300"
+              id="contact-details"
+            >
+              <p>
+                <strong>Le escribís a Circular.moda.</strong> Si enviás el
+                mensaje con tu autorización, podemos compartir tu nombre y
+                WhatsApp con la persona vendedora para ponerlos en contacto.
               </p>
+              <p>
+                Circular no cobra comisión. Antes de pagar, acordá con la
+                persona vendedora el estado de la prenda, el pago, la entrega y
+                quién cubre el envío.
+              </p>
+            </div>
+            <div className="mt-4">
+              <ProductInterestButton product={product} />
             </div>
           </div>
         </div>

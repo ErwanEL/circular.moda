@@ -101,10 +101,22 @@ export function getProductInterestSnapshot(product: Product) {
   };
 }
 
+const CONTACT_CONSENT =
+  'Acepto que Circular.moda comparta mi nombre y WhatsApp con la vendedora para coordinar esta prenda.';
+
+export function hasContactConsent(body: string, expected: string) {
+  // Only the unedited, server-issued request can authorize automatic sharing.
+  const normalize = (s: string) => s.trim().replace(/\r\n/g, '\n');
+  return (
+    normalize(body) === normalize(expected) &&
+    normalize(body).split('\n').includes(CONTACT_CONSENT)
+  );
+}
+
 export function buildLegacyProductInterestMessage(
   product: ProductInterestSnapshot
 ) {
-  return `Hola me interesa esa prenda talla: ${getProductSize(product)}, color: ${getProductColor(product)}, SKU: ${product.sku}`;
+  return `Hola Circular.moda, ¿me ayudan a contactar a la vendedora? Me interesa esta prenda. Talle: ${getProductSize(product)}, color: ${getProductColor(product)}, SKU: ${product.sku}`;
 }
 
 export function buildCircularProductInterestMessage(input: {
@@ -123,7 +135,7 @@ export function buildCircularProductInterestMessage(input: {
     `Talla: ${getProductSize(input.product)}`,
     `Color: ${getProductColor(input.product)}`,
     cleanText(input.product.url) ? `Link: ${input.product.url}` : null,
-    'Acepto que Circular.moda comparta mi nombre y WhatsApp con la vendedora para coordinar esta prenda.',
+    CONTACT_CONSENT,
     '¿Me ayudan a ponerme en contacto con la vendedora?',
   ];
 
