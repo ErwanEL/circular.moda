@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
-import { GoogleTagManager } from '@next/third-parties/google';
 
 import './globals.css';
 
@@ -58,9 +57,6 @@ export default function RootLayout({
           {/* <Popup /> */}
           <Footer />
         </PwaInstallProvider>
-        {process.env.NODE_ENV === 'production' && (
-          <GoogleTagManager gtmId="GTM-P8TK9FBN" />
-        )}
       </body>
     </html>
   );

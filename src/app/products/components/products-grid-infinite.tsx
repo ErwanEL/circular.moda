@@ -1,4 +1,5 @@
 'use client';
+import { measure, recordResults } from '@/app/lib/analytics';
 
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -6,10 +7,7 @@ import {
   writeProductFiltersToSearchParams,
 } from '../../lib/product-filters';
 import useIsMobile from '../../lib/helpers/useIsMobile';
-import {
-  transformProductsToCards,
-  type ProductCard,
-} from '../../lib/helpers';
+import { transformProductsToCards, type ProductCard } from '../../lib/helpers';
 import type { Product } from '../../lib/types';
 import Card from '../../ui/card';
 import CatalogueNewsletterCard from '../../ui/catalogue-newsletter-card';
@@ -43,9 +41,24 @@ export default function ProductsGridInfinite({
   pageSize,
   activeFilters,
 }: Props) {
+  const tracked = useRef(false);
+  useEffect(() => {
+    if (tracked.current) return;
+    tracked.current = true;
+    measure('catalog_view');
+    if (
+      Object.entries(activeFilters).some(
+        ([key, value]) => key !== 'query' && value != null && value !== ''
+      )
+    )
+      measure('filter_result');
+    recordResults(initialCards.length === 0);
+  }, [activeFilters, initialCards.length]);
   const isMobile = useIsMobile();
   const [cards, setCards] = useState<ProductCard[]>(initialCards);
-  const [nextCursor, setNextCursor] = useState<string | null>(initialNextCursor);
+  const [nextCursor, setNextCursor] = useState<string | null>(
+    initialNextCursor
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -71,9 +84,7 @@ export default function ProductsGridInfinite({
       const res = await fetch(url);
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
-        throw new Error(
-          (body?.message as string) || `HTTP ${res.status}`
-        );
+        throw new Error((body?.message as string) || `HTTP ${res.status}`);
       }
       const data = (await res.json()) as ProductsPagePayload;
       const newCards = transformProductsToCards(data.products);

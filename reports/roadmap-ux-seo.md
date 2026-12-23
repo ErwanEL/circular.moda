@@ -7,3 +7,8 @@ Flottant réservé au bureau, accès par le menu et dialogue natif. Tests locaux
 
 ## 02 · Contact et confiance
 Les deux chemins visent Circular. Étoiles sans source retirées. Le webhook exige une signature et le message initial avec consentement. En cas de modification, traiter manuellement sans partage automatique. Vérifier WHATSAPP_APP_SECRET dans Vercel avant livraison. Tests locaux sur deux fiches avec API et sortie WhatsApp simulées, 64 tests unitaires. Aucune notification réelle.
+
+## 08 · Mesure avant optimisation
+Accord facultatif dans le pied de page avant GTM, retrait par décochage et rechargement. Les événements applicatifs du parcours ne transmettent que leur nom et la classe de largeur. Contrôler le conteneur externe avant livraison, notamment pour exclure URL complètes, paramètres de recherche et suivi automatique des liens WhatsApp.
+
+Suivre par appareil catalog_view → product_view → offer_click → whatsapp_redirect (tentative uniquement), search_submit → product_view, filter_apply → filter_result et search_zero_results → search_recovery (prochain catalogue non vide de la session de navigation SPA). seller_start mesure le clic initial. Les volumes agrégés ne sont pas des taux par personne. Responsable produit à désigner. Comparer deux fenêtres de 14 jours à consentement et trafic comparables. Baseline de conversion non disponible, aucune causalité établie. 65 tests unitaires.

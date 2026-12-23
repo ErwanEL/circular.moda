@@ -1,4 +1,5 @@
 'use client';
+import { measure } from '@/app/lib/analytics';
 
 import { useMemo, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
@@ -18,6 +19,7 @@ type ProductInterestResponse = {
 };
 
 function openWhatsappUrl(url: string, popup: Window | null) {
+  measure('whatsapp_redirect');
   if (popup) {
     try {
       popup.opener = null;
@@ -48,6 +50,7 @@ export function ProductInterestButton({ product }: ProductInterestButtonProps) {
 
   async function handleClick() {
     if (loading) return;
+    measure('offer_click');
     setLoading(true);
 
     const popup = window.open('', '_blank');

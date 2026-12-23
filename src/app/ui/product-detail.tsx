@@ -1,6 +1,7 @@
 'use client';
+import { measure } from '@/app/lib/analytics';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import type { Product } from '../lib/types';
 import SocialShare from './social-share';
@@ -49,6 +50,12 @@ export default function ProductDetail({
   suggestedProducts = [],
 }: ProductDetailProps) {
   const [shareUrl, setShareUrl] = useState('');
+
+  const viewed = useRef<string | null>(null);
+  useEffect(() => {
+    if (viewed.current !== product.SKU) measure('product_view');
+    viewed.current = product.SKU;
+  }, [product.SKU]);
 
   // Process product images
   const processedImages = useMemo<ProcessedImage[]>(() => {

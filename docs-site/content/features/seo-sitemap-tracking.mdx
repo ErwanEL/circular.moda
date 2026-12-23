@@ -10,7 +10,7 @@ Le site genere des metadata pour aider les moteurs de recherche et les partages
 sociaux. Les pages publiques importantes sont aussi listees dans le sitemap :
 homepage, catalogue, pages produit, blog, articles et vitrines vendeur.
 
-Le tracking Google Tag Manager est ajoute seulement en production. Les routes
+Google Tag Manager est chargé en production après accord dans le pied de page. Les routes
 API et les fichiers internes Next.js sont exclus via `robots.txt`.
 
 ## Version detaillee
@@ -55,7 +55,7 @@ pas de vraies pages produit internes.
 <details>
 <summary><strong>Tracking production</strong></summary>
 
-Google Tag Manager est rendu dans le layout uniquement quand
+Le choix est facultatif, désactivé par défaut et révocable dans le pied de page. Le composant AnalyticsPreferences charge GTM après accord et uniquement quand
 `NODE_ENV === 'production'`.
 
 Le container configure dans le code est :
@@ -97,7 +97,7 @@ Tests manuels :
 4. Verifier une vitrine vendeur.
 5. Verifier un article blog.
 6. Tester les liens WhatsApp/X/Facebook et la copie de lien.
-7. En production, verifier que GTM est present.
+7. Vérifier GTM absent par défaut, actif après accord en production, puis absent après retrait.
 
 Tests techniques :
 

@@ -1,4 +1,5 @@
 'use client';
+import { measure } from '@/app/lib/analytics';
 
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -184,6 +185,7 @@ export default function ProductsFilters({
 
   function handleSearchSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    measure('search_submit');
     navigateWithFilters(buildFiltersWithSearch());
   }
 
@@ -201,6 +203,7 @@ export default function ProductsFilters({
 
   function handleApplyFilters(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    measure('filter_apply');
     navigateWithFilters({
       query: activeFilters.query,
       ...buildDraftFacetFilters(),
@@ -219,6 +222,7 @@ export default function ProductsFilters({
 
   function handleApplyMobileFilters() {
     setIsMobileModalOpen(false);
+    measure('filter_apply');
     navigateWithFilters({
       query: activeFilters.query,
       ...buildDraftFacetFilters(),
