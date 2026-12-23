@@ -18,8 +18,8 @@ export type VenderFacilProps = {
 const venderFacilSteps = [
   {
     img: '/step1.webp',
-    title: 'Mandá tus fotos por WhatsApp',
-    desc: 'Sacales unas fotos de tus prendas, indicá el precio que querés cobrar y mandalas por WhatsApp.',
+    title: 'Entrá y prepará las fotos',
+    desc: 'Entrá con tu email y completá tu perfil. Subí fotos con luz natural y elegí la portada.',
   },
   {
     img: '/step2.webp',

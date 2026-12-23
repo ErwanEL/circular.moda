@@ -24,3 +24,14 @@ Lien d’évitement, ordre DOM de l’en-tête, focus renforcé, boutons et logo
 
 ## 06 · SEO technique
 Canonicales publiques www, robots, sitemap, catégories seules choisies et non vides, balisage Organization, WebSite, ItemList, Product, Offer et BreadcrumbList. Prix ARS, stock nul préservé et aucune disponibilité supposée. Tests HTML locaux via node scripts/test-seo.mjs et tests JSON-LD. Les redirections du domaine nu sont gérées hors dépôt (307 constatée). À contrôler dans Vercel, Search Console et Rich Results après livraison. Évaluer les requêtes du robot sur le proxy image avec les quotas.
+
+## 07 · Acquisition et contenu local
+Les deux actions de l’accueil et de Cómo funciona sont visibles à 320, 375 et 390 × 667 px. Entrée vendeur par email, entrée acheteur par le catalogue. Guide de taille pour cinq catégories, questions sur l’intermédiation, la commission, le paiement et les échanges. La zone est à confirmer avec la personne qui vend. Aucune couverture GBA garantie. Ville sur fiche uniquement si renseignée.
+
+### Référence et suivi
+Audit fourni du 23 décembre 2026. La requête personnalisée depuis les Philippines ne fournit aucun classement argentin. [La Feri](https://laferi.com.ar/como-vender/) présente des indications sur les frais et la livraison. [Renová Tu Vestidor](https://www.renovatuvestidor.com/) sert de référence de découverte selon le rapport, son parcours interactif reste à comparer. Ne pas déduire de conditions commerciales pour Circular.
+
+Après publication, relever à J0, J14 et J28 depuis Buenos Aires en navigation non connectée, mobile puis ordinateur, les requêtes « vender ropa usada Buenos Aires online », « comprar ropa de segunda mano CABA », « vestidos usados Buenos Aires » et « Circular.moda ». Consigner date, appareil, localisation, URL, position, citations éventuelles et captures privées. Comparer avec les impressions, clics et pages indexées de Search Console pour l’Argentine. Tester avec vendeurs et acheteurs la compréhension du destinataire, du compte requis et de la reprise après zéro résultat.
+
+### Vérifications locales
+Avec le serveur local et TEST_URL explicite, exécuter npm run test:mobile, node --experimental-strip-types scripts/test-contact.mjs et node scripts/test-seo.mjs. Les trois vérifications passent. 66 tests unitaires, TypeScript, lint ciblé et compilation Next en mode compile réussis. Pas de génération exhaustive du catalogue, de mesure terrain ni de validation des services externes.

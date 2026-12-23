@@ -79,10 +79,12 @@ export function ProductInfo({ product, user }: ProductInfoProps) {
               <div className="min-w-0 flex-1 text-left">
                 <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">
                   {firstName}
-                  <span className="font-normal text-gray-500 dark:text-gray-400">
-                    {' '}
-                    · CABA
-                  </span>
+                  {user.city && (
+                    <span className="font-normal text-gray-500 dark:text-gray-400">
+                      {' '}
+                      · {user.city}
+                    </span>
+                  )}
                 </p>
                 <p className="mt-1 text-sm font-medium text-primary-800 group-hover:underline">
                   {getVitrineCtaLabel(firstName, getSellerProductCount(user))}
@@ -98,8 +100,7 @@ export function ProductInfo({ product, user }: ProductInfoProps) {
               <span className="font-bold text-gray-900 dark:text-white">
                 {firstName}
               </span>
-              {' – '}
-              <span className="font-bold">CABA</span>
+              {user?.city && <span> · {user.city}</span>}
               {(() => {
                 const productCount = getSellerProductCount(user);
                 if (productCount !== null && productCount > 0) {

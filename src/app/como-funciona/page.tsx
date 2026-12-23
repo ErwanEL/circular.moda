@@ -1,3 +1,4 @@
+import BuyingGuide from '../ui/buying-guide';
 import Hero from '../ui/hero';
 import Cta from '../ui/cta';
 import VenderFacil from '../ui/vender-facil';
@@ -17,14 +18,15 @@ export default function ComoFuncionaPage() {
   return (
     <>
       <Hero
-        heading={'Te vas a enamorar de la moda de segunda mano'}
+        heading={'Cómo comprar y vender ropa usada'}
         description={
-          'Una comunidad, miles de prendas y la moda de segunda mano con toda la onda. ¿Listo para arrancar? Así funciona.'
+          'Publicá tu ropa en Buenos Aires o encontrá una prenda de segunda mano. Te ayudamos a contactar por WhatsApp.'
         }
       />
+      <BuyingGuide />
       <VenderFacil
         cta={{
-          text: 'Empieza a vender',
+          text: 'Empezá a vender',
           link: signupUrl('/me/product/add'),
         }}
       />
@@ -33,9 +35,9 @@ export default function ComoFuncionaPage() {
         content={{
           heading: 'Te animás?',
           description:
-            'Manda tus fotos y cobra sin comisiones, sin complicaciones.',
+            'Entrá con tu email y prepará las fotos, el talle y el precio.',
           button: {
-            text: 'Empieza a vender',
+            text: 'Empezá a vender',
             link: signupUrl('/me/product/add'),
           },
         }}

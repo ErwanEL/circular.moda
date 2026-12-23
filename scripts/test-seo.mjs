@@ -16,6 +16,12 @@ for (const path of [
   '/products?q=zzztestzz&category=dresses',
 ]) {
   const html = await read(path);
+  if (path === '/como-funciona') {
+    assert(html.includes('¿Quién recibe mi WhatsApp?'));
+    assert(html.includes('¿Necesito una cuenta para publicar?'));
+  }
+  if (path === '/products?category=dresses')
+    assert(html.includes('Compará el largo desde el hombro'));
   const search = path.includes('q=');
   const title = html.match(/<title>(.*?)<\/title>/)?.[1];
   assert(title, path);

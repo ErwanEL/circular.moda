@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { CategoryGuide } from '../ui/buying-guide';
 import StructuredData from '../ui/structured-data';
 import { siteOrigin, discoverCategories } from '../lib/seo';
 import Link from 'next/link';
@@ -164,6 +165,7 @@ export default async function ProductsPage(props: ProductsPageProps) {
           de segunda mano
         </h1>
 
+        <CategoryGuide category={activeFilters.category} />
         <ProductsFilters
           activeFilters={activeFilters}
           categories={filterOptions.categories}

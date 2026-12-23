@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   applicationName: 'Circular Moda',
   title: 'Vende tu ropa usada en Buenos Aires fácil y rápido | circular.moda',
   description:
-    'Vendé tu ropa usada fácil y rápido con circular.moda en Buenos Aires. Enviás fotos por WhatsApp y ganás dinero sin comisiones. Solo CABA y GBA.',
+    'Vendé tu ropa usada fácil y rápido con circular.moda en Buenos Aires. Publicá fotos y precios desde tu cuenta. Coordiná por WhatsApp sin comisión de Circular.',
   openGraph: {
     title: 'Vende tu ropa usada en Buenos Aires fácil y rápido | circular.moda',
     description:

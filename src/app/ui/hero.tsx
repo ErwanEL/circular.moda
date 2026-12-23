@@ -8,7 +8,7 @@ interface HeroProps {
 
 export default function Hero({
   heading = 'Tu armario está lleno de ropa que no usás',
-  description = 'Vendé tu ropa por WhatsApp, liberá espacio y quedate con el 100 % de la plata para renovar tu armario',
+  description = 'Vendé ropa usada en Buenos Aires sin comisión de Circular. Para publicar, entrá con tu email y completá tu perfil.',
 }: HeroProps) {
   const content = {
     heading,
@@ -18,8 +18,8 @@ export default function Hero({
       link: signupUrl('/me/product/add'),
     },
     secondaryButton: {
-      text: 'Cómo funciona',
-      link: '/como-funciona',
+      text: 'Ver catálogo',
+      link: '/products',
     },
     image: {
       alt: 'Dos mujeres sonrientes probándose ropa de moda circular en una habitación luminosa.',
@@ -51,7 +51,7 @@ export default function Hero({
           <p className="mb-6 max-w-2xl font-light text-gray-900 md:text-lg lg:mb-8 lg:text-xl dark:text-gray-400">
             {content.description}
           </p>
-          <div className="flex flex-col gap-4 sm:flex-row">
+          <div className="hero-actions flex flex-col gap-4 sm:flex-row">
             <Button
               size="xl"
               link={content.primaryButton.link}
@@ -73,6 +73,12 @@ export default function Hero({
                   />
                 </svg>
               }
+            />
+            <Button
+              size="lg"
+              variant="secondary"
+              text={content.secondaryButton.text}
+              link={content.secondaryButton.link}
             />
           </div>
           {/* 0 Comisión Badge - After Button */}
@@ -105,7 +111,7 @@ export default function Hero({
                     clipRule="evenodd"
                   />
                 </svg>
-                Solo CABA
+                Buenos Aires
               </div>
             </div>
           </div>

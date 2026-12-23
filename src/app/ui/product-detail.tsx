@@ -109,6 +109,9 @@ export default function ProductDetail({
                 quién cubre el envío.
               </p>
             </div>
+            <Link href="/como-funciona#comprar" className="underline">
+              Cómo acordar el pago y la entrega
+            </Link>
             <div className="mt-4">
               <ProductInterestButton product={product} />
             </div>

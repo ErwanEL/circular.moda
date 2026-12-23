@@ -45,6 +45,17 @@ try {
     .locator('a[href^="/products/"]')
     .evaluateAll((els) => [...new Set(els.map((e) => e.href))].slice(0, 2));
   assert.equal(links.length, 2);
+  const consent = p.getByRole('checkbox', { name: /Permitir estadísticas/ });
+  assert(!(await consent.isChecked()));
+  assert(
+    !(await p.evaluate(() =>
+      window.dataLayer?.some((e) => e.event === 'catalog_view')
+    ))
+  );
+  await consent.check();
+  await p.waitForFunction(
+    () => localStorage.getItem('circular.analytics.v1') === 'yes'
+  );
   for (const link of links) {
     await p.goto(link);
     const sku = await p
@@ -52,6 +63,13 @@ try {
       .first()
       .innerText();
     assert.equal(await p.getByText('Calificación del vendedor').count(), 0);
+    await p
+      .getByText('Le escribís a Circular.moda.', { exact: true })
+      .waitFor();
+    assert.equal(
+      await p.locator('a[href="/como-funciona#comprar"]').count(),
+      1
+    );
     for (fail of [false, true]) {
       const popup = context.waitForEvent('page');
       await p.getByRole('button', { name: 'Consultar por WhatsApp' }).click();
@@ -66,7 +84,27 @@ try {
       assert.equal(p.url(), link);
       await tab.close();
     }
+    const events = await p.evaluate(() =>
+      window.dataLayer.filter((e) =>
+        ['product_view', 'offer_click', 'whatsapp_redirect'].includes(e.event)
+      )
+    );
+    assert.deepEqual(
+      events.map((e) => e.event),
+      [
+        'product_view',
+        'offer_click',
+        'whatsapp_redirect',
+        'offer_click',
+        'whatsapp_redirect',
+      ]
+    );
+    for (const event of events)
+      assert.deepEqual(Object.keys(event).sort(), ['event', 'viewport']);
   }
+  await Promise.all([p.waitForEvent('load'), consent.uncheck()]);
+  assert(!(await consent.isChecked()));
+  await context.close();
   assert.equal(targets.length, 4);
   console.log('2 fiches × API simulée disponible et indisponible OK');
 } finally {

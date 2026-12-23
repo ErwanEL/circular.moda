@@ -224,3 +224,42 @@ header aside button,
     scroll-behavior: auto !important;
   }
 }
+
+.shopping-guide {
+  max-width: 48rem;
+  margin: 1rem auto;
+  padding: 0 1rem;
+  scroll-margin-top: 11rem;
+}
+.shopping-guide summary {
+  cursor: pointer;
+  padding: 1rem 0;
+  font-weight: 600;
+  border-bottom: 1px solid #8a998c;
+}
+.shopping-guide p {
+  padding-block: 1rem;
+  line-height: 1.65;
+}
+
+/* Leave room for both entry points on short phone screens. */
+@media (max-width: 40rem) and (max-height: 46rem) {
+  .hero-photo {
+    height: clamp(7rem, 23dvh, 11rem);
+    margin-bottom: 1rem;
+  }
+  .hero-photo + div h1 {
+    font-size: clamp(1.65rem, 7vw, 2rem);
+    line-height: 1.08;
+  }
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .5rem;
+  }
+  .hero-actions a {
+    font-size: 1rem;
+    padding: .8rem .25rem;
+  }
+  .hero-actions svg { display: none; }
+}

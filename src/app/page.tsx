@@ -39,7 +39,7 @@ export default async function Home() {
       <Hero />
       <VenderFacil
         cta={{
-          text: 'Empieza a vender',
+          text: 'Empezá a vender',
           link: signupUrl('/me/product/add'),
         }}
       />
@@ -55,7 +55,7 @@ export default async function Home() {
         content={{
           heading: 'Vaciá tu armario sin perder más tiempo',
           description:
-            'Mandá tus fotos, deshacete de lo que no usás y hacé lugar para ropa nueva',
+            'Entrá con tu email, completá tu perfil y subí las fotos de tu prenda.',
           button: {
             text: 'Vacío mi armario',
             link: signupUrl('/me/product/add'),

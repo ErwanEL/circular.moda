@@ -178,6 +178,8 @@ try {
   assert(
     await desktop.getByRole('button', { name: 'Abrir menú' }).evaluate(focused)
   );
+  await desktop.close();
+  await page.close();
   console.log('Mobile actions, keyboard, resize and desktop support OK');
 } finally {
   await browser.close();
