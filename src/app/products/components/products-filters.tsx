@@ -46,6 +46,8 @@ export default function ProductsFilters({
   );
   const [isMobileModalOpen, setIsMobileModalOpen] = useState(false);
   const [isSearchStuck, setIsSearchStuck] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const filterButtonRef = useRef<HTMLButtonElement>(null);
   const searchSentinelRef = useRef<HTMLDivElement>(null);
   const activeFilterCount = countActiveProductFacetFilters(activeFilters);
 
@@ -71,31 +73,61 @@ export default function ProductsFilters({
     setPriceMaxValue('');
   }
 
-  useEffect(() => {
-    setSearchValue(activeFilters.query ?? '');
-  }, [activeFilters.query]);
-
-  useEffect(() => {
-    syncDraftFacetFilters(activeFilters);
-  }, [
-    activeFilters.category,
-    activeFilters.color,
-    activeFilters.gender,
-    activeFilters.size,
-    activeFilters.priceMin,
-    activeFilters.priceMax,
-  ]);
+  // Keep the trigger mounted on history navigation so focus can return to it.
+  const [previousFilters, setPreviousFilters] = useState(activeFilters);
+  if (previousFilters !== activeFilters) {
+    setPreviousFilters(activeFilters);
+    if (previousFilters.query !== activeFilters.query) {
+      setSearchValue(activeFilters.query ?? '');
+    }
+    if (
+      previousFilters.category !== activeFilters.category ||
+      previousFilters.color !== activeFilters.color ||
+      previousFilters.gender !== activeFilters.gender ||
+      previousFilters.size !== activeFilters.size ||
+      previousFilters.priceMin !== activeFilters.priceMin ||
+      previousFilters.priceMax !== activeFilters.priceMax
+    ) {
+      syncDraftFacetFilters(activeFilters);
+    }
+  }
 
   useEffect(() => {
     if (!isMobileModalOpen) {
       return;
     }
 
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const trigger = filterButtonRef.current;
+    const desktop = window.matchMedia('(min-width: 48rem)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setIsMobileModalOpen(false);
+    };
+    const viewport = window.visualViewport;
+    const resize = () => {
+      if (!viewport || viewport.scale !== 1) return;
+      dialog.style.height = viewport.height + 'px';
+      dialog.style.top = viewport.offsetTop + 'px';
+    };
+
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
+    dialog.showModal();
+    resize();
+    desktop.addEventListener('change', closeOnDesktop);
+    viewport?.addEventListener('resize', resize);
+    viewport?.addEventListener('scroll', resize);
+
     return () => {
+      desktop.removeEventListener('change', closeOnDesktop);
+      viewport?.removeEventListener('resize', resize);
+      viewport?.removeEventListener('scroll', resize);
+      dialog.close();
       document.body.style.overflow = previousOverflow;
+      if (!desktop.matches) trigger?.focus({ preventScroll: true });
     };
   }, [isMobileModalOpen]);
 
@@ -402,6 +434,7 @@ export default function ProductsFilters({
         <div className="flex justify-end md:hidden">
           <button
             type="button"
+            ref={filterButtonRef}
             onClick={handleOpenMobileModal}
             aria-haspopup="dialog"
             aria-expanded={isMobileModalOpen}
@@ -456,10 +489,10 @@ export default function ProductsFilters({
       </div>
 
       {isMobileModalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-white md:hidden dark:bg-gray-950"
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={dialogRef}
+          className="catalog-filters-dialog bg-white dark:bg-gray-950"
+          onCancel={handleCloseMobileModal}
           aria-label="Filtros de productos"
         >
           <div className="flex items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-800">
@@ -497,7 +530,7 @@ export default function ProductsFilters({
             </button>
           </div>
 
-          <div className="flex h-[calc(100dvh-73px)] flex-col">
+          <div className="catalog-filters-body flex flex-col">
             <div className="flex-1 overflow-y-auto px-5 py-6">
               <div className="grid gap-5">{renderFilterFields()}</div>
             </div>
@@ -522,7 +555,7 @@ export default function ProductsFilters({
               </div>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

@@ -97,3 +97,34 @@ button:disabled,
   color: var(--color-gray-600);
   font-style: italic;
 }
+
+/* Keep support reachable in the menu when touch or a modal takes priority. */
+@media (pointer: coarse) {
+  .whatsapp-support {
+    display: none;
+  }
+}
+body:has(:modal, [role='dialog'][aria-modal='true']) .whatsapp-support {
+  display: none;
+}
+
+.catalog-filters-dialog[open] {
+  position: fixed;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overscroll-behavior: contain;
+}
+.catalog-filters-body {
+  flex: 1;
+  min-height: 0;
+}
+.catalog-filters-body > :last-child {
+  flex-shrink: 0;
+}

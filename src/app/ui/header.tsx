@@ -129,9 +129,9 @@ function MobileNavigation({
         }
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="WhatsApp"
+        aria-label="Contacto por WhatsApp"
       >
-        Contact
+        Contacto por WhatsApp
       </NavbarLink>
       {isLoggedIn && (
         <li className="mt-4 w-full list-none border-t border-gray-200 pt-4 md:hidden">
