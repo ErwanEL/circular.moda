@@ -18,3 +18,6 @@ WebP statiques, priorité haute et source unique sur accueil et Cómo funciona. 
 
 ## 04 · Recherche et reprise
 Recherche et filtres en tête, raccourcis de catégories disponibles, découverte réservée à la navigation sans critères. Aucun appel aux sélections en cas de recherche. État vide avec reprise ciblée. Chrome local confirme la recherche dans le premier écran, la combinaison vestido + Vestidos, le retrait des filtres sans perte de la requête et le retour au catalogue. Comparer les conversions et la découverte des sélections après livraison.
+
+## 05 · Accessibilité
+Lien d’évitement, ordre DOM de l’en-tête, focus renforcé, boutons et logo plus contrastés, galerie nommée, réduction des animations. Chrome confirme Tab, Entrée et Échap avec menu replié et déplié. Reste à contrôler VoiceOver, TalkBack, zoom natif à 200 %, clavier virtuel, thèmes et appareils physiques.

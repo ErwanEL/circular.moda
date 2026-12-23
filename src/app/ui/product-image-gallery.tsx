@@ -15,6 +15,7 @@ type ProcessedImage = {
 type ProductImageGalleryProps = {
   images: ProcessedImage[];
   productSku: string | number;
+  productName?: string;
 };
 
 const ZOOM_LEVEL = 3;
@@ -22,6 +23,7 @@ const ZOOM_LEVEL = 3;
 export function ProductImageGallery({
   images,
   productSku,
+  productName,
 }: ProductImageGalleryProps) {
   const [requestedIndex, setSelectedImageIndex] = useState(0);
   const [isZooming, setIsZooming] = useState(false);
@@ -180,7 +182,7 @@ export function ProductImageGallery({
           <ExternalImage
             ref={mainImageRef}
             src={currentImage.url}
-            alt={String(productSku)}
+            alt={`${productName || productSku} · Foto ${selectedImageIndex + 1} de ${validImages.length}`}
             fallbackSrc={currentImage.fallbackUrl}
             loading={isInitialImage ? 'eager' : 'lazy'}
             className="max-h-full max-w-full rounded-lg object-contain transition-transform duration-300 ease-out group-hover:scale-[1.02]"

@@ -171,3 +171,56 @@ body:has(:modal, [role='dialog'][aria-modal='true']) .whatsapp-support {
   margin-bottom: 1rem;
   font-weight: 600;
 }
+
+.skip-content {
+  position: fixed;
+  inset: .5rem auto auto .5rem;
+  z-index: 100;
+  transform: translateY(-150%);
+  padding: .75rem 1rem;
+  border-radius: 1rem;
+  background: var(--color-primary-900);
+  color: white;
+}
+.skip-content:focus { transform: none; }
+:where(header, footer, #contenido) :is(a, button, input, select, textarea):focus-visible,
+label:has(.catalog-search-input:focus-visible) {
+  outline: 3px solid #1456c0;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+  scroll-margin-top: 11rem;
+}
+.site-nav__toggle,
+.site-nav__link,
+header aside button,
+footer label:has(input[type='checkbox']) {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+@media (min-width: 48rem) {
+  .site-nav__toggle { display: none; }
+}
+@media (max-width: 47.99rem) {
+  header:has(.site-nav__collapse[data-open='true']) {
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+}
+header aside button,
+:is(a, button).bg-primary-800.text-white {
+  background-color: #436832;
+  color: white;
+}
+:is(header, footer) .text-primary-800 { color: #436832; }
+@media (prefers-color-scheme: dark) {
+  :is(header, footer) .text-primary-800 { color: #b8df99; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(header, #contenido, footer) * {
+    transition-duration: 0s !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

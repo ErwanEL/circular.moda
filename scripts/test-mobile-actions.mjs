@@ -157,6 +157,27 @@ try {
   await desktop.route('**/*', localOnly);
   await desktop.goto(base.origin);
   await desktop.locator('.whatsapp-support').waitFor();
+  for (const expected of [
+    'Saltar al contenido',
+    'circular.moda',
+    'Home',
+    'Cómo funciona',
+    'Catalogo de articulos',
+  ]) {
+    await desktop.keyboard.press('Tab');
+    assert.equal(
+      await desktop.evaluate(() => document.activeElement.textContent.trim()),
+      expected
+    );
+  }
+  await desktop.keyboard.press('Enter');
+  await desktop.waitForURL('**/products');
+  await desktop.setViewportSize({ width: 720, height: 450 });
+  await desktop.getByRole('button', { name: 'Abrir menú' }).press('Enter');
+  await desktop.keyboard.press('Escape');
+  assert(
+    await desktop.getByRole('button', { name: 'Abrir menú' }).evaluate(focused)
+  );
   console.log('Mobile actions, keyboard, resize and desktop support OK');
 } finally {
   await browser.close();

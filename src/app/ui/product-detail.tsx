@@ -86,6 +86,7 @@ export default function ProductDetail({
             <ProductImageGallery
               images={displayedImages}
               productSku={product.SKU}
+              productName={product['Product Name']}
             />
           </div>
 

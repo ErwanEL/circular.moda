@@ -51,8 +51,13 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
         <PwaInstallProvider>
+          <a href="#contenido" className="skip-content">
+            Saltar al contenido
+          </a>
           <Header />
-          {children}
+          <div id="contenido" tabIndex={-1}>
+            {children}
+          </div>
           <WhatsappFloat />
           {/* <Popup /> */}
           <Footer />
