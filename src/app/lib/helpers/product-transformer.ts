@@ -71,15 +71,12 @@ export function transformProductsToCards(products: Product[]): ProductCard[] {
   return products.map((product) => {
     // Obtenir l'URL de l'image (gère Supabase et Airtable)
     const imageUrl = getProductImageUrl(product);
-    const fallbackImage =
-      'https://flowbite.s3.amazonaws.com/blocks/e-commerce/imac-front.svg';
-    const fallbackImageDark =
-      'https://flowbite.s3.amazonaws.com/blocks/e-commerce/imac-front-dark.svg';
+    const fallbackImage = '/prenda.svg';
 
     return {
       image: {
         light: imageUrl || fallbackImage,
-        dark: imageUrl || fallbackImageDark,
+        dark: imageUrl || fallbackImage,
         alt: product['Product Name'] || `Product ${product.SKU}`,
       },
       badge: product.Category || product.category || 'Available',
