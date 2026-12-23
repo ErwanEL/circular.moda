@@ -15,3 +15,6 @@ Suivre par appareil catalog_view → product_view → offer_click → whatsapp_r
 
 ## 03 · Performance
 WebP statiques, priorité haute et source unique sur accueil et Cómo funciona. Original conservé. Fallback produit local. Chrome local en développement, trois navigations à 375 × 667 DPR 2, images API bloquées. Image principale de 1 317 194 à 24 932 octets (-98,1 %). LCP avant 1496/656/536 ms et après 2280/572/540 ms. Médianes 656 et 572 ms, résultats sensibles à la compilation. Bureau DPR 2 à 1440 px, 65 016 octets. Ne pas extrapoler au mobile réel. PSI initial fourni 74 / LCP 11,4 s. Refaire trois passages PSI par appareil sur URL comparable après livraison et surveiller CLS, INP et quotas.
+
+## 04 · Recherche et reprise
+Recherche et filtres en tête, raccourcis de catégories disponibles, découverte réservée à la navigation sans critères. Aucun appel aux sélections en cas de recherche. État vide avec reprise ciblée. Chrome local confirme la recherche dans le premier écran, la combinaison vestido + Vestidos, le retrait des filtres sans perte de la requête et le retour au catalogue. Comparer les conversions et la découverte des sélections après livraison.

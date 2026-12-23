@@ -149,3 +149,25 @@ body:has(:modal, [role='dialog'][aria-modal='true']) .whatsapp-support {
     min-height: 0;
   }
 }
+
+.catalog-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+  margin: 1rem 0 1.5rem;
+}
+.catalog-links a {
+  padding: .65rem 1rem;
+  border: 1px solid currentColor;
+  border-radius: 2rem;
+  font-weight: 600;
+}
+.catalog-links a:hover {
+  text-decoration: underline;
+}
+.catalog-summary {
+  overflow-wrap: anywhere;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}

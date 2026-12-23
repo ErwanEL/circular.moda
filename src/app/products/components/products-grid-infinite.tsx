@@ -1,8 +1,15 @@
 'use client';
 import { measure, recordResults } from '@/app/lib/analytics';
 
+import Link from 'next/link';
+import {
+  getCategoryLabel,
+  getColorLabel,
+  getGenderLabel,
+} from '../../lib/product-option-labels';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import {
+  countActiveProductFacetFilters,
   type ProductFilters,
   writeProductFiltersToSearchParams,
 } from '../../lib/product-filters';
@@ -46,14 +53,22 @@ export default function ProductsGridInfinite({
     if (tracked.current) return;
     tracked.current = true;
     measure('catalog_view');
-    if (
-      Object.entries(activeFilters).some(
-        ([key, value]) => key !== 'query' && value != null && value !== ''
-      )
-    )
-      measure('filter_result');
+    if (countActiveProductFacetFilters(activeFilters)) measure('filter_result');
     recordResults(initialCards.length === 0);
   }, [activeFilters, initialCards.length]);
+  const { query, category, gender, color, size, priceMin, priceMax } =
+    activeFilters;
+  const summary = [
+    query && '“' + query + '”',
+    category && getCategoryLabel(category),
+    gender && getGenderLabel(gender),
+    color && getColorLabel(color),
+    size && 'Talle ' + size,
+    priceMin !== undefined && 'Desde $' + priceMin,
+    priceMax !== undefined && 'Hasta $' + priceMax,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const isMobile = useIsMobile();
   const [cards, setCards] = useState<ProductCard[]>(initialCards);
   const [nextCursor, setNextCursor] = useState<string | null>(
@@ -145,6 +160,11 @@ export default function ProductsGridInfinite({
 
   return (
     <>
+      {summary && (
+        <p className="catalog-summary" aria-live="polite">
+          {summary}
+        </p>
+      )}
       <div className="mb-4 grid items-stretch gap-x-4 gap-y-8 sm:grid-cols-2 md:mb-8 xl:grid-cols-4">
         {cards.map((cardData, index) => {
           const affiliateProduct = affiliateProductBeforeIndex(index);
@@ -162,10 +182,26 @@ export default function ProductsGridInfinite({
         })}
       </div>
       {cards.length === 0 && !loading && (
-        <div className="rounded-3xl border border-dashed border-gray-300 py-12 text-center dark:border-gray-700">
+        <div
+          role="status"
+          className="rounded-3xl border border-dashed border-gray-300 py-12 text-center dark:border-gray-700"
+        >
           <p className="text-gray-500 dark:text-gray-400">
             No encontramos productos con los criterios seleccionados.
           </p>
+          <div className="catalog-links">
+            {query && countActiveProductFacetFilters(activeFilters) > 0 && (
+              <Link
+                prefetch={false}
+                href={{ pathname: '/products', query: { q: query } }}
+              >
+                Quitar filtros
+              </Link>
+            )}
+            <Link prefetch={false} href="/products">
+              Ver todas las prendas
+            </Link>
+          </div>
         </div>
       )}
       <div

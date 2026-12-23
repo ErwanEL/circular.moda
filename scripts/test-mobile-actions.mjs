@@ -86,6 +86,8 @@ try {
   const focused = (el) => el === document.activeElement;
   for (const width of widths) {
     await resize(width);
+    const searchBox = await page.getByRole('searchbox').boundingBox();
+    assert(searchBox.y > 0 && searchBox.y + searchBox.height < 667);
     await trigger.tap();
     await dialog.waitFor();
     assert(await button('Cerrar filtros').evaluate(focused));
@@ -115,6 +117,29 @@ try {
     await page.evaluate(() => document.body.style.overflow),
     'hidden'
   );
+  const search = page.getByRole('searchbox');
+  for (const term of ['vestido', 'zzztestzz']) {
+    await search.fill(term);
+    await search.press('Enter');
+    await page.waitForURL(
+      (url) =>
+        url.searchParams.get('q') === term &&
+        url.searchParams.get('category') === 'dresses'
+    );
+    assert.equal(
+      await page.getByText('Destacados', { exact: true }).count(),
+      0
+    );
+  }
+  await page.getByText('“zzztestzz” · Vestidos').waitFor();
+  await page.getByText('Quitar filtros', { exact: true }).click();
+  await page.waitForURL(
+    (url) =>
+      !url.searchParams.has('category') &&
+      url.searchParams.get('q') === 'zzztestzz'
+  );
+  await page.getByText('Ver todas las prendas', { exact: true }).click();
+  await page.waitForURL((url) => !url.search);
   const product = await page
     .locator('a[href^="/products/"]')
     .first()
