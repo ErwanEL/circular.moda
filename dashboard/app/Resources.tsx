@@ -10,7 +10,6 @@ import {
   FiActivity,
   FiCpu,
   FiSearch,
-  FiTag,
   FiFacebook,
 } from 'react-icons/fi';
 import { SiSupabase, SiVercel } from 'react-icons/si';
@@ -91,18 +90,18 @@ export const resources = [
     description: 'Contacts et newsletter catalogue',
   },
   {
+    title: 'Marketing et collaborations',
+    icon: FiMail,
+    href: 'mailto:hola@circular.moda?subject=Marketing%20y%20colaboraciones%20-%20Circular%20Moda',
+    group: 'Site et acquisition',
+    description: 'Contact direct : hola@circular.moda',
+  },
+  {
     title: 'Meta Business Suite',
     icon: FiFacebook,
     href: 'https://business.facebook.com/',
     group: 'Site et acquisition',
     description: 'Facebook, Instagram et campagnes',
-  },
-  {
-    title: 'Tag Manager',
-    icon: FiTag,
-    href: 'https://tagmanager.google.com/',
-    group: 'Mesure et services',
-    description: 'Conteneur GTM-P8TK9FBN',
   },
   {
     title: 'Google Analytics',
