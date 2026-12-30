@@ -103,6 +103,7 @@ export async function PUT(request: Request) {
     if (error) throw error;
     // The saved image is now referenced; never remove it on a later failure.
     uploaded = null;
+    revalidateTag('featured-storefronts', { expire: 0 });
     revalidateTag(getSellerTag(profile.id), { expire: 0 });
     revalidatePath(`/@${profile.username}`);
     revalidatePath(`/user/${profile.id}`);

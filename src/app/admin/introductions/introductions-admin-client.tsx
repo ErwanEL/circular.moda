@@ -19,6 +19,7 @@ import {
   buildSellerIntroductionMessage,
   buildWhatsappUrl,
 } from '@/app/lib/product-interest';
+import { siteOrigin } from '@/app/lib/seo';
 
 type IntroductionRequest = {
   id: number;
@@ -86,9 +87,7 @@ function getStatusClasses(status: IntroductionStatus) {
 
 function getProductUrl(request: IntroductionRequest) {
   if (!request.product_slug) return null;
-  if (typeof window === 'undefined') return `/products/${request.product_slug}`;
-  return new URL(`/products/${request.product_slug}`, window.location.origin)
-    .href;
+  return `${siteOrigin}/products/${request.product_slug}`;
 }
 
 async function copyToClipboard(text: string) {

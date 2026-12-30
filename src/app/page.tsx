@@ -1,5 +1,6 @@
 import StructuredData from './ui/structured-data';
 import { siteOrigin } from './lib/seo';
+import FeaturedStorefronts from './ui/featured-storefronts';
 import Hero from './ui/hero';
 import Cta from './ui/cta';
 import Features from './ui/features';
@@ -48,6 +49,7 @@ export default async function Home() {
         <InstagramFollowBanner />
       </div>
       <ResponsiveCards products={products} />
+      <FeaturedStorefronts />
       <LeadMagnet />
       <SocialShare url={siteOrigin + '/'} />
       <Cta

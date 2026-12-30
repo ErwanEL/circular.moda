@@ -192,6 +192,7 @@ export async function PUT(request: Request) {
       resultUser = data;
     }
 
+    revalidateTag('featured-storefronts', { expire: 0 });
     revalidateTag(getSellerTag(resultUser.id), { expire: 0 });
     revalidatePath(`/user/${resultUser.id}`);
     revalidatePath(`/@${resultUser.username}`);

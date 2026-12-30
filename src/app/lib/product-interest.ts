@@ -203,6 +203,7 @@ export function buildSellerIntroductionMessage({
     `${greeting}, ${buyerLabel} está interesada en tu prenda ${product.sku}.`,
     `Prenda: ${getProductDisplayName(product)}`,
     `Talla: ${getProductSize(product)} · Color: ${getProductColor(product)}`,
+    cleanText(product.url) ? `Link: ${product.url}` : null,
     '',
     availabilityLine,
     'Te voy a sumar a un grupo con ella para que puedan coordinar pago y entrega directamente.',

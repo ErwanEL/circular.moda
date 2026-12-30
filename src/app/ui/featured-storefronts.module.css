@@ -1,0 +1,19 @@
+.section { padding: clamp(2rem, 5vw, 4rem) 0; scroll-margin-top: 6rem; background: #f5f3ef; color: #24251f; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; list-style: none; padding: 0; }
+.shop { display: flex; align-items: center; gap: 1rem; padding: 1.25rem; height: 100%; border-radius: 1rem; background: #fff; color: inherit; }
+.shop:hover strong { text-decoration: underline; }
+.shop strong { font-size: 1.25rem; overflow-wrap: anywhere; }
+.shop small, .count { display: block; }
+.count { margin-top: .5rem; font-size: .875rem; }
+.logo { width: 4.75rem; height: 4.75rem; object-fit: contain; border-radius: 50%; background: white; }
+.chevron { width: 1.25rem; height: 1.25rem; flex-shrink: 0; margin-left: auto; }
+.invitation { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 1.5rem; }
+.cta { display: inline-block; background: #25281e; color: white; padding: .75rem 1.4rem; border-radius: 2rem; font-weight: 600; }
+.compact { padding: 1rem 0; border-radius: 1rem; margin: 1rem 0; }
+.compact .shop { padding: .65rem .9rem; gap: .75rem; }
+.compact .logo { width: 3rem; height: 3rem; }
+.compact .shop small { display: none; }
+.compact .shop strong { font-size: 1rem; }
+.compact .count { margin: 0; }
+.compact .invitation { margin-top: .75rem; }
+.compact .cta { padding: .25rem 0; background: transparent; color: inherit; text-decoration: underline; }
