@@ -20,6 +20,7 @@ import {
 import ProductsGridInfinite from './components/products-grid-infinite';
 import ProductsFilters from './components/products-filters';
 import FeaturedProducts from './components/featured-products';
+import FeaturedStorefronts from '../ui/featured-storefronts';
 import InstagramFollowBanner from '../ui/instagram-follow-banner';
 
 /** Fallback ISR if the webhook misses an update. */
@@ -189,6 +190,7 @@ export default async function ProductsPage(props: ProductsPageProps) {
               </nav>
             )}
             <FeaturedProducts cards={featuredCards} />
+            <FeaturedStorefronts compact />
             <InstagramFollowBanner className="mb-6" />
           </>
         )}
