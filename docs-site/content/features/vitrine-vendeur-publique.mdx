@@ -71,6 +71,8 @@ présente sans propriétaire, pour éviter la réattribution des anciens liens.
 - Un nom inconnu ou une réservation sans propriétaire renvoie 404.
 - Les métadonnées canonical/Open Graph, le sitemap, le partage et les liens
   vendeurs utilisent la nouvelle adresse.
+- Les aperçus Open Graph et Twitter utilisent la photo de boutique si elle est
+  définie, avec une image publique de repli sinon.
 - La résolution des vitrines est dynamique pour éviter un pseudo obsolète
   après modification. Le tag vendeur expire aussi les fiches qui affichent son profil.
 - Le composant partagé `ui/seller-storefront.tsx` conserve les cartes, le prénom,

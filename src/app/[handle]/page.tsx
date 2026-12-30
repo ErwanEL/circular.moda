@@ -1,9 +1,10 @@
-import {siteOrigin} from '../lib/seo';
+import { siteOrigin } from '../lib/seo';
 import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getPublicUserByUsername } from '../lib/users';
 import { parseSellerHandle, sellerPath } from '../lib/profile-identity';
+import { storefrontShareImage } from '../lib/storefront-share';
 import SellerStorefront from '../ui/seller-storefront';
 
 export const dynamic = 'force-dynamic';
@@ -26,12 +27,24 @@ export async function generateMetadata({
   const description =
     user.bio || `Mirá las prendas de ${firstName} en circular.moda.`;
   const url = `${siteOrigin}${sellerPath(user)}`;
+  const image = storefrontShareImage(user.avatar_url);
   return {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: 'website' },
-    twitter: { card: 'summary', title, description },
+    openGraph: {
+      title,
+      description,
+      url,
+      type: 'website',
+      images: [{ url: image, alt: title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [image],
+    },
   };
 }
 export default async function SellerPage({

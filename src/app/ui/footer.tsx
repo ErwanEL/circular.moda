@@ -1,4 +1,3 @@
-import AnalyticsPreferences from './analytics-preferences';
 import Link from 'next/link';
 import { FaInstagram } from 'react-icons/fa';
 
@@ -9,7 +8,11 @@ const navLinks = [
   { href: '/instalar', label: 'Instalar la app' },
   {
     href: 'https://wa.me/5491125115030?text=Hola%20quiero%20publicar%20una%20prenda%20en%20circular.moda',
-    label: 'Contact',
+    label: 'WhatsApp',
+  },
+  {
+    href: 'mailto:hola@circular.moda?subject=Marketing%20y%20colaboraciones%20-%20Circular%20Moda',
+    label: 'Marketing y colaboraciones',
   },
 ];
 
@@ -59,7 +62,6 @@ export default function Footer() {
             </div>
           </div>
         </div>
-        <AnalyticsPreferences />
         <hr className="my-6 border-gray-200 sm:mx-auto lg:my-8 dark:border-gray-700" />
         <div className="sm:flex sm:items-center sm:justify-between">
           <span className="text-sm text-gray-500 sm:text-center dark:text-gray-400">
