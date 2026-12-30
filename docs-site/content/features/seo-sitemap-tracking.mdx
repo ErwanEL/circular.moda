@@ -10,8 +10,9 @@ Le site genere des metadata pour aider les moteurs de recherche et les partages
 sociaux. Les pages publiques importantes sont aussi listees dans le sitemap :
 homepage, catalogue, pages produit, blog, articles et vitrines vendeur.
 
-Google Tag Manager est chargé en production après accord dans le pied de page. Les routes
-API privées et les ressources internes sont exclues, avec exceptions pour les images publiques et les fichiers statiques.
+Les routes API privées et les ressources internes sont exclues, avec exceptions
+pour les images publiques et les fichiers statiques. Le footer propose un lien
+de contact marketing par courriel vers `hola@circular.moda`.
 
 ## Version detaillee
 
@@ -25,8 +26,10 @@ Les pages dynamiques ajoutent leurs propres metadata :
 
 - `/products/[slug]` genere titre, description, Open Graph et Twitter card a
   partir du produit ;
-- `/user/[id]` genere titre et description a partir du vendeur et du nombre de
-  prendas ;
+- `/@pseudo` genere titre, description et images Open Graph/Twitter à partir
+  des informations de boutique ; `avatar_url` sert d’image de partage, avec une
+  image publique de repli ;
+- `/user/[id]` redirige vers l’adresse `/@pseudo` ;
 - `/blog/[slug]` genere les metadata a partir du frontmatter article.
 
 Quand les images produit changent, il faut verifier les previews sociales car
@@ -55,30 +58,13 @@ pas de vraies pages produit internes.
 </details>
 
 <details>
-<summary><strong>Tracking production</strong></summary>
-
-Le choix est facultatif, désactivé par défaut et révocable dans le pied de page. Le composant AnalyticsPreferences charge GTM après accord et uniquement quand
-`NODE_ENV === 'production'`.
-
-Le container configure dans le code est :
-
-```text
-GTM-P8TK9FBN
-```
-
-Si le tracking doit changer, verifier a la fois le code, Vercel et le dashboard
-GTM.
-
-</details>
-
-<details>
 <summary><strong>Ou modifier quoi ?</strong></summary>
 
 | Besoin | Fichier principal |
 | --- | --- |
-| Modifier metadata globales ou GTM | [`src/app/layout.tsx`](../../../src/app/layout.tsx) |
+| Modifier metadata globales | [`src/app/layout.tsx`](../../../src/app/layout.tsx) |
 | Modifier metadata produit | [`src/app/products/[slug]/page.tsx`](../../../src/app/products/[slug]/page.tsx) |
-| Modifier metadata vendeur | [`src/app/user/[id]/page.tsx`](../../../src/app/user/[id]/page.tsx) |
+| Modifier metadata boutique | [`src/app/[handle]/page.tsx`](../../../src/app/%5Bhandle%5D/page.tsx) |
 | Modifier metadata blog | [`src/app/blog/[slug]/page.tsx`](../../../src/app/blog/[slug]/page.tsx) et [`src/app/lib/blog.ts`](../../../src/app/lib/blog.ts) |
 | Modifier le sitemap | [`src/app/sitemap.ts`](../../../src/app/sitemap.ts) |
 | Modifier robots.txt | [`src/app/robots.ts`](../../../src/app/robots.ts) |
@@ -99,7 +85,7 @@ Tests manuels :
 4. Verifier une vitrine vendeur.
 5. Verifier un article blog.
 6. Tester les liens WhatsApp/X/Facebook et la copie de lien.
-7. Vérifier GTM absent par défaut, actif après accord en production, puis absent après retrait.
+7. Vérifier que le partage d’une boutique expose sa photo ou l’image de repli.
 
 Tests techniques :
 

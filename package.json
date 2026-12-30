@@ -27,7 +27,6 @@
     "@mdx-js/loader": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
     "@next/mdx": "^16.0.7",
-    "@next/third-parties": "^16.0.7",
     "@personal-hub/ui": "file:vendor/personal-hub-ui-0.3.1.tgz",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.89.0",

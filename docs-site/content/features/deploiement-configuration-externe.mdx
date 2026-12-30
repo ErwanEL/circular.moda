@@ -12,7 +12,6 @@ Le site depend de plusieurs services externes :
 - Supabase pour Auth, Postgres et Storage ;
 - Brevo pour SMTP/contact/newsletter ;
 - OpenAI pour l'analyse produit ;
-- Google Tag Manager pour le tracking production.
 
 Cette page sert de carte de configuration pour savoir quoi verifier quand une
 feature marche localement mais pas en production.
@@ -137,12 +136,8 @@ refactoring config, commencer par aligner `.env.local.example`.
 <details>
 <summary><strong>Tracking et scripts externes</strong></summary>
 
-Le layout global charge :
-
-- Google Tag Manager uniquement en production avec `GTM-P8TK9FBN`.
-
-Si le tracking change, modifier le layout et verifier que le script ne se charge
-pas inutilement en developpement.
+Le site ne charge pas Google Tag Manager. Le footer propose un contact direct
+par courriel pour les demandes marketing et les collaborations.
 
 </details>
 
@@ -158,7 +153,7 @@ pas inutilement en developpement.
 | Modifier Brevo utilisateurs | [`src/app/lib/brevo-users.ts`](../../../src/app/lib/brevo-users.ts) |
 | Modifier Brevo newsletter | [`src/app/lib/catalogue-newsletter.ts`](../../../src/app/lib/catalogue-newsletter.ts) |
 | Modifier OpenAI | [`src/app/api/admin/ai-analyze-product/route.ts`](../../../src/app/api/admin/ai-analyze-product/route.ts) |
-| Modifier GTM/scripts globaux | [`src/app/layout.tsx`](../../../src/app/layout.tsx) |
+| Modifier le layout global | [`src/app/layout.tsx`](../../../src/app/layout.tsx) |
 | Modifier scripts npm | [`package.json`](../../../package.json) |
 
 </details>
@@ -174,7 +169,7 @@ Tests manuels :
 4. Tester le cron avec le bon `CRON_SECRET`.
 5. Tester `/api/revalidate` avec `REVALIDATE_SECRET`.
 6. Tester l'analyse IA avec `OPENAI_API_KEY`.
-7. Verifier que GTM ne charge qu'en production.
+7. Vérifier que le site ne charge pas Google Tag Manager.
 
 Tests techniques :
 
